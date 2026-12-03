@@ -1,0 +1,21 @@
+# Versions utilisées pour l'extraction (une seule vous concerne)
+pint==0.26.2
+uncertainties==3.2.3
+simpy==4.1.2
+networkx==3.7
+tenacity==9.2.1
+cachetools==8.0.5
+more-itertools==11.2.1
+python-dateutil==2.9.0.post0
+jsonschema==4.26.0
+pyparsing==3.1.1
+sortedcontainers==2.4.0
+toolz==1.2.0
+boltons==26.2.0
+glom==25.12.0
+lark==1.3.1
+marshmallow==4.4.0
+click==8.5.0
+cattrs==26.2.1
+parse==1.22.4
+tabulate==0.10.0
