@@ -83,7 +83,7 @@ qu'une hypothèse confirmée.
 ## 2026-12-08 · Lalla GAYE · Hypothèse : pass@1 et pass@5 selon la température
 - **Hypothèse (écrite avant la mesure)** : pass@1 baissera quand la température monte ; pass@5 montera jusqu'à 0,8 environ, puis baissera à 1,2.
 - **Expérience** : `src/verifdoc/decodage.py`, qwen3:1.7b (Q4_K_M, sans réflexion), 15 tâches × 5 essais × températures 0 / 0,4 / 0,8 / 1,2, sans RAG.
-- **Résultat** (`evaluer.py taches … --rejouer --k 5`, 0 désaccord) : pass@1 = 0,413 / 0,387 / 0,373 / 0,360 ; pass@5 = 0,467 / 0,533 / 0,467 / 0,533 ; pass^5 = 0,400 / 0,333 / 0,267 / 0,200. Hypothèse **en partie confirmée** : pass@1 baisse régulièrement, mais pass@5 oscille sans maximum net (un point de pass@5 vaut une tâche sur 15).
+- **Résultat** (`evaluer.py taches … --rejouer --k 5`, 0 désaccord) : pass@1 = 0,413 / 0,387 / 0,373 / 0,360 ; pass@5 = 0,467 / 0,533 / 0,467 / 0,533 ; pass^5 = 0,400 / 0,333 / 0,267 / 0,200. Hypothèse **en partie confirmée** : pass@1 baisse régulièrement, mais pass@5 oscille sans maximum net (un point de pass@5 vaut une tâche sur 15). Figure : `figures/decodage_passk.png` (`python src/verifdoc/figures.py`).
 - **Par tâche** (réussis sur 5, aux températures 0 / 0,4 / 0,8 / 1,2) :
   - toujours résolues : T01, T02, T06 ;
   - jamais résolues : T05, T07, T09, T11, T12 ;
@@ -106,5 +106,17 @@ qu'une hypothèse confirmée.
   | pass@1 | 0,413 | 0,387 |
 
   Hypothèse **confirmée sur la vitesse (+27 %) et le pass@1** (2,6 points d'écart, en faveur de Q4). **Réfutée sur la mémoire** : −31 % seulement, pas ÷2.
-- **Calcul à la main** : environ 2,0 milliards de paramètres (`ollama show`). Q8_0 = 8,5 bits par poids (blocs de 32 poids avec une échelle sur 16 bits), donc 2,03e9 × 8,5 / 8 ≈ 2,16 Go, proche du fichier (2,22 Go). Q4_K_M ≈ 4,85 bits en moyenne, donc environ 1,23 Go pour 1,36 Go réel (certains tenseurs restent en 6 bits). Le cache KV de 4 096 tokens ajoute 2 × 28 couches × 8 têtes × 128 × 4 096 × 2 octets ≈ 0,47 Go, ce qui explique l'écart d'environ 0,5 Go entre le fichier et la mémoire chargée. Ce surcoût fixe est aussi pourquoi le rapport n'est pas ÷2.
+- **Calcul à la main** : 2 031 739 904 paramètres (`ollama show --verbose`, champ `general.parameter_count`). Le nom « 1.7B » compte une seule fois la matrice d'embedding, partagée avec la couche de sortie. Le fichier GGUF stocke deux copies : `token_embd.weight` en Q4_K et `output.weight` en Q6_K, chacune de 2 048 × 151 936 ≈ 311 millions de poids. Q8_0 = 8,5 bits par poids (blocs de 32 poids avec une échelle sur 16 bits), donc 2,03e9 × 8,5 / 8 ≈ 2,16 Go, proche du fichier (2,22 Go). Q4_K_M ≈ 4,85 bits en moyenne, donc environ 1,23 Go pour 1,36 Go réel (certains tenseurs restent en 6 bits). Le cache KV de 4 096 tokens ajoute 2 × 28 couches × 8 têtes × 128 × 4 096 × 2 octets ≈ 0,47 Go, ce qui explique l'écart d'environ 0,5 Go entre le fichier et la mémoire chargée. Ce surcoût fixe est aussi pourquoi le rapport n'est pas ÷2.
 - **Interprétation** : Q4_K_M est plus rapide parce que la génération sur CPU est limitée par la mémoire : à chaque token, le modèle relit tous ses poids, et des poids plus légers se lisent plus vite (+27 % de débit, et une latence p95 presque divisée par deux, 11,5 s contre 20,2 s, ce qui compte pour la boucle de l'agent). Sur la qualité, l'écart de 2,6 points correspond à 2 essais sur 75 : aucune perte mesurable. Le gain de mémoire est inférieur à ÷2 à cause des coûts fixes que la quantification des poids ne réduit pas : le cache KV (0,47 Go pour 4 096 tokens), les tenseurs gardés en 6 bits et les échelles. Avec `num_ctx` à 8 192 pour le RAG, le cache KV doublera (environ 0,94 Go) et le gain relatif de Q4 diminuera encore, mais la mémoire totale reste très en dessous des 16 Go de la machine. Décision : Q4_K_M pour tous les lots suivants.
+
+## 2026-12-08 · Lalla GAYE · Expérience : adaptation LoRA de SmolLM2-360M-Instruct
+- **Hypothèse** : écrite avant la mesure dans l'entrée « Données LoRA » : moins de 30 % de JSON valide avant adaptation, plus de 90 % après, sur les 37 exemples de test ; risque d'invention de symboles ou de sur-refus.
+- **Expérience** : `python src/verifdoc/lora.py`, entraîné sur le CPU de la machine du README (pas de Colab). peft, boucle PyTorch, perte calculée sur la réponse de l'assistant seulement. r = 8, alpha = 16, dropout = 0,05, cibles `q_proj` et `v_proj`, lr = 2e-4 avec décroissance linéaire, 3 époques, 4 exemples par pas. 169 exemples d'entraînement et 19 de validation (10 % de `train.jsonl`), graine 0. Génération gloutonne, 256 tokens au plus. Adaptateur dans `sorties_lora/` (non versionné).
+- **Paramètres entraînables** : à la main, avec d = 960, d_kv = 5 têtes × 64 = 320 et 32 couches :
+  - q_proj : 8 × (960 + 960) = 15 360 par couche ;
+  - v_proj : 8 × (960 + 320) = 10 240 par couche ;
+  - total : 32 × 25 600 = **819 200**.
+
+  peft affiche **819 200**, soit 0,23 % des 362 640 320 paramètres : identique au calcul.
+- **Résultat** : (en cours : JSON valide et symboles existants avant et après, `python evaluer.py format resultats/format.jsonl --bib sortedcontainers` ; courbes `figures/lora_pertes.png`)
+- **Interprétation** : (à écrire)

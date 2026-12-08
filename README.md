@@ -35,6 +35,9 @@ ollama pull qwen3:1.7b-q8_0     # seconde quantification (lot 3)
 | `python src/verifdoc/decodage.py` | ~30 min | `resultats/decodage.jsonl` (15 tâches × 5 essais × 4 températures) |
 | `python src/verifdoc/preparer_ppl.py` | secondes | `data/ppl/` (textes des 3 catégories de perplexité) |
 | `python src/verifdoc/quantification.py` | ~15 min | `resultats/quantification.json(l)` (Q4_K_M contre Q8_0, à lancer seul sur la machine) |
+| `python src/verifdoc/lora.py` | ~1 h 30 (CPU) | LoRA sur SmolLM2-360M-Instruct : `resultats/format.jsonl`, `resultats/lora_pertes.jsonl`, `resultats/lora.json` ; adaptateur dans `sorties_lora/` (non versionné) |
+| `python evaluer.py format resultats/format.jsonl --bib sortedcontainers` | secondes | JSON valide et symboles existants, avant et après LoRA |
+| `python src/verifdoc/figures.py` | secondes | `figures/decodage_passk.png`, `figures/lora_pertes.png` |
 | `python evaluer.py ppl resultats/ppl.jsonl resultats/vrai_faux.jsonl` | secondes | perplexité, vrai/inventé |
 | `python evaluer.py taches data/taches.jsonl resultats/quantification.jsonl --rejouer --k 5` | ~1 min | pass@1 par quantification |
 | `python evaluer.py taches data/taches.jsonl resultats/decodage.jsonl --rejouer --k 5` | ~1 min | pass@1, pass@5 par température |
