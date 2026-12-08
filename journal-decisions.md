@@ -27,3 +27,27 @@ qu'une hypothèse confirmée.
 - **Contexte** : pas de second membre (voir `verifdoc.json`). `verifier_depot.py` ne compte une question comme vérifiée que si `verifie_par` est différent de `auteur` : 0/40 au 07/12.
 - **Décision** : je remplace la vérification croisée par une relecture à froid, au moins un jour après l'écriture, avec un contrôle automatique par import. Le champ `verifie_par` prendra la forme `GAYE (relecture à froid AAAA-MM-JJ)`, pour distinguer honnêtement une auto-relecture d'une vérification par une autre personne. Je signale ce choix à l'enseignant, et je le mentionne dans le rapport comme une limite : une auto-relecture détecte moins d'erreurs qu'un second annotateur.
 - **Ce que je compterai** : le nombre d'annotations corrigées à la relecture, classées par cause (réponse fausse, mauvais symbole, extrait `contient` absent, type mal choisi, formulation ambiguë), et le nombre d'erreurs signalées par `verifier_questions.py` avant correction.
+
+## 2026-12-08 · Lalla GAYE · 15 tâches de code et leurs tests
+- **Contexte** : 15 tâches dans `data/taches.jsonl` (commit `eb4aaf2`) : 5 `facile` (T01-T05), 5 `moyen` (T06-T10), 5 `difficile` (T11-T15). Solutions de référence dans `data/solutions_taches.py`, exclu du dépôt (`.gitignore`) pour que les réponses ne soient ni publiées ni indexées par le RAG.
+- **Vérification** : `python src/verifdoc/verifier_taches.py data/solutions_taches.py` donne 15/15 OK. Contrôle supplémentaire : remplacer chaque solution par une fonction qui renvoie `None`, `[]` ou `0` fait échouer les 15 tâches, donc aucun test ne passe avec une solution vide.
+- **Choix des tâches difficiles** : (à écrire : pourquoi ces 5 tâches, quelles fonctions combinées ou quel cas limite)
+- **Ce que j'attends du modèle** : (à écrire : quelles tâches il ratera le plus souvent, selon toi)
+
+## 2026-12-08 · Lalla GAYE · Corpus nettoyé et complété par le guide utilisateur (révision de l'entrée du 07/12)
+- **Contexte** : l'entrée du 07/12 prévoyait de mesurer d'abord la recherche sur le corpus brut. Le sujet demande cependant, dès le lot 1, de nettoyer et compléter le corpus, et la perplexité du lot 2 exige au moins 5 000 tokens par catégorie.
+- **Ce qui a été fait** : script `src/verifdoc/preparer_corpus.py`, sources brutes dans `data/brut/` (fichier du kit, `introduction.rst` de sortedcontainers v2.4.0, licence Apache-2.0).
+  - Nettoyage : 123 rôles Sphinx retirés (97 `:func:`, 12 `:class:`, 7 `:exc:`, 6 `:doc:`, 1 `:attr:`), espaces superflus supprimés, aucune entrée retirée.
+  - Complément : guide utilisateur découpé en 7 sections (type `guide`) ; la section `caveats` fait 1 635 mots, à surveiller pour le découpage du lot 4.
+- **Résultat** : 75 entrées et 9 870 tokens (Qwen3) passent à 82 entrées, 8 730 mots et 16 757 tokens (19 318 avec SmolLM2). Les 40 preuves de `data/questions.jsonl` sont toujours retrouvées après le nettoyage.
+- **Ce qui reste possible** : le fichier brut est conservé dans `data/brut/sortedcontainers_kit.jsonl`, donc l'effet du nettoyage sur le rappel pourra encore être mesuré au lot 4 (corpus brut contre corpus nettoyé).
+- **Pourquoi je change d'avis par rapport au 07/12** : (à écrire)
+
+## 2026-12-08 · Lalla GAYE · Données LoRA générées à partir du corpus
+- **Contexte** : script `src/verifdoc/generer_lora.py` (graine 42) : `data/lora/train.jsonl` (188 exemples) et `data/lora/test.jsonl` (37). Réponse toujours au format JSON `{reponse, symboles, code}` avec citation `[symbole#0]`.
+  - Train : 59 descriptions, 36 paramètres, 36 exemples de code, 10 exceptions, 47 refus.
+  - Test : 10 descriptions, 5 paramètres, 5 exemples de code, 4 exceptions, 13 refus.
+- **Garanties vérifiées** : séparation par symbole (10 symboles réservés au test, absents des réponses du train) ; noms inventés du test absents du train ; aucun nom inventé de `data/questions.jsonl` repris ; 82 extraits de code exécutés sans erreur ; `evaluer.py format` donne 100 % de JSON valide et 100 % de symboles existants sur les 225 réponses.
+- **Limites constatées** : les réponses citent la documentation en anglais dans une phrase française ; les descriptions de paramètres sur plusieurs lignes ne gardent que la première ligne.
+- **Relecture humaine** : 0/30 au 08/12. (à compléter : nombre d'exemples relus, corrections et causes)
+- **Choix** : (à écrire : pourquoi 47 refus sur 188, et ce que tu attends du LoRA sur le taux de JSON valide avant et après)
