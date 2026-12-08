@@ -1,0 +1,212 @@
+{
+  "textes": {
+    "doc_anglais": {
+      "mots": 4339,
+      "caracteres": 29401
+    },
+    "questions_fr": {
+      "mots": 543,
+      "caracteres": 3571
+    },
+    "code": {
+      "mots": 2654,
+      "caracteres": 22411
+    }
+  },
+  "modeles": {
+    "Qwen/Qwen3-0.6B": {
+      "vocabulaire": 151669,
+      "fenetre_contexte": 40960,
+      "categories": {
+        "doc_anglais": {
+          "tokens": 7920,
+          "tokens_par_mot": 1.825,
+          "tokens_par_caractere": 0.2694
+        },
+        "questions_fr": {
+          "tokens": 852,
+          "tokens_par_mot": 1.569,
+          "tokens_par_caractere": 0.2386
+        },
+        "code": {
+          "tokens": 8028,
+          "tokens_par_mot": 3.025,
+          "tokens_par_caractere": 0.3582
+        }
+      },
+      "decoupages": {
+        "bisect_key_left": [
+          "bis",
+          "ect",
+          "_key",
+          "_left"
+        ],
+        "SortedKeyList": [
+          "Sorted",
+          "Key",
+          "List"
+        ],
+        "irange_key(min_key=None, max_key=None)": [
+          "ir",
+          "ange",
+          "_key",
+          "(min",
+          "_key",
+          "=None",
+          ",",
+          "Ġmax",
+          "_key",
+          "=None",
+          ")"
+        ],
+        "peekitem": [
+          "peek",
+          "item"
+        ],
+        "Runtime complexity: `O(log(n))`": [
+          "Runtime",
+          "Ġcomplexity",
+          ":",
+          "Ġ`",
+          "O",
+          "(log",
+          "(n",
+          "))",
+          "`"
+        ],
+        "Que se passe-t-il si la valeur est absente ?": [
+          "Que",
+          "Ġse",
+          "Ġpasse",
+          "-t",
+          "-il",
+          "Ġsi",
+          "Ġla",
+          "Ġvaleur",
+          "Ġest",
+          "Ġabs",
+          "ente",
+          "Ġ?"
+        ]
+      },
+      "prompt_rag_5_passages": {
+        "systeme": 57,
+        "question_moyenne": 21.3,
+        "passage_moyen": 192.2,
+        "passage_median": 121.0,
+        "passage_max": 2599,
+        "total_moyen": 1039,
+        "total_pire_cas": 6399.3,
+        "part_fenetre_moyen": 0.0254,
+        "part_fenetre_pire": 0.1562,
+        "part_4096_moyen": 0.254,
+        "part_4096_pire": 1.562
+      }
+    },
+    "HuggingFaceTB/SmolLM2-135M": {
+      "vocabulaire": 49152,
+      "fenetre_contexte": 8192,
+      "categories": {
+        "doc_anglais": {
+          "tokens": 9536,
+          "tokens_par_mot": 2.198,
+          "tokens_par_caractere": 0.3243
+        },
+        "questions_fr": {
+          "tokens": 1199,
+          "tokens_par_mot": 2.208,
+          "tokens_par_caractere": 0.3358
+        },
+        "code": {
+          "tokens": 9184,
+          "tokens_par_mot": 3.46,
+          "tokens_par_caractere": 0.4098
+        }
+      },
+      "decoupages": {
+        "bisect_key_left": [
+          "bis",
+          "ect",
+          "_",
+          "key",
+          "_",
+          "left"
+        ],
+        "SortedKeyList": [
+          "S",
+          "orted",
+          "Key",
+          "List"
+        ],
+        "irange_key(min_key=None, max_key=None)": [
+          "ir",
+          "ange",
+          "_",
+          "key",
+          "(",
+          "min",
+          "_",
+          "key",
+          "=",
+          "None",
+          ",",
+          "Ġmax",
+          "_",
+          "key",
+          "=",
+          "None",
+          ")"
+        ],
+        "peekitem": [
+          "pe",
+          "ek",
+          "item"
+        ],
+        "Runtime complexity: `O(log(n))`": [
+          "Runtime",
+          "Ġcomplexity",
+          ":",
+          "Ġ`",
+          "O",
+          "(",
+          "log",
+          "(",
+          "n",
+          "))",
+          "`"
+        ],
+        "Que se passe-t-il si la valeur est absente ?": [
+          "Que",
+          "Ġse",
+          "Ġp",
+          "asse",
+          "-",
+          "t",
+          "-",
+          "il",
+          "Ġsi",
+          "Ġla",
+          "Ġval",
+          "eur",
+          "Ġest",
+          "Ġabsent",
+          "e",
+          "Ġ?"
+        ]
+      },
+      "prompt_rag_5_passages": {
+        "systeme": 67,
+        "question_moyenne": 29,
+        "passage_moyen": 221.9,
+        "passage_median": 142.0,
+        "passage_max": 2796,
+        "total_moyen": 1206,
+        "total_pire_cas": 6993,
+        "part_fenetre_moyen": 0.1472,
+        "part_fenetre_pire": 0.8536,
+        "part_4096_moyen": 0.294,
+        "part_4096_pire": 1.707
+      }
+    }
+  }
+}

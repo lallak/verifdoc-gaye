@@ -1,0 +1,1154 @@
+Sorted Containers -- Sorted List, Sorted Dict, Sorted Set
+
+Sorted Containers is an Apache2 licensed containers library, written in
+pure-Python, and fast as C-extensions.
+
+Python's standard library is great until you need a sorted collections
+type. Many will attest that you can get really far without one, but the moment
+you **really need** a sorted list, dict, or set, you're faced with a dozen
+different implementations, most using C-extensions without great documentation
+and benchmarking.
+
+In Python, we can do better. And we can do it in pure-Python!
+
+::
+
+    >>> from sortedcontainers import SortedList
+    >>> sl = SortedList(['e', 'a', 'c', 'd', 'b'])
+    >>> sl
+    SortedList(['a', 'b', 'c', 'd', 'e'])
+    >>> sl *= 1000000
+    >>> sl.count('c')
+    1000000
+    >>> sl[-3:]
+    ['e', 'e', 'e']
+    >>> from sortedcontainers import SortedDict
+    >>> sd = SortedDict({'c': 3, 'a': 1, 'b': 2})
+    >>> sd
+    SortedDict({'a': 1, 'b': 2, 'c': 3})
+    >>> sd.popitem(index=-1)
+    ('c', 3)
+    >>> from sortedcontainers import SortedSet
+    >>> ss = SortedSet('abracadabra')
+    >>> ss
+    SortedSet(['a', 'b', 'c', 'd', 'r'])
+    >>> ss.bisect_left('c')
+    2
+
+Sorted Containers takes all of the work out of Python sorted types - making
+your deployment and use of Python easy. There's no need to install a C compiler
+or pre-build and distribute custom extensions. Performance is a feature and
+testing has 100% coverage with unit tests and hours of stress.
+
+:copyright: (c) 2014-2019 by Grant Jenks.
+:license: Apache 2.0, see LICENSE for more details.
+
+Sorted list is a sorted mutable sequence.
+
+Sorted list values are maintained in sorted order.
+
+Sorted list values must be comparable. The total ordering of values must
+not change while they are stored in the sorted list.
+
+Methods for adding values:
+
+* `SortedList.add`
+* `SortedList.update`
+* `SortedList.__add__`
+* `SortedList.__iadd__`
+* `SortedList.__mul__`
+* `SortedList.__imul__`
+
+Methods for removing values:
+
+* `SortedList.clear`
+* `SortedList.discard`
+* `SortedList.remove`
+* `SortedList.pop`
+* `SortedList.__delitem__`
+
+Methods for looking up values:
+
+* `SortedList.bisect_left`
+* `SortedList.bisect_right`
+* `SortedList.count`
+* `SortedList.index`
+* `SortedList.__contains__`
+* `SortedList.__getitem__`
+
+Methods for iterating values:
+
+* `SortedList.irange`
+* `SortedList.islice`
+* `SortedList.__iter__`
+* `SortedList.__reversed__`
+
+Methods for miscellany:
+
+* `SortedList.copy`
+* `SortedList.__len__`
+* `SortedList.__repr__`
+* `SortedList._check`
+* `SortedList._reset`
+
+Sorted lists use lexicographical ordering semantics when compared to other
+sequences.
+
+Some methods of mutable sequences are not supported and will raise
+not-implemented error.
+
+Function used to extract comparison key from values.
+
+Sorted list compares values directly so the key function is none.
+
+Remove all values from sorted list.
+
+Runtime complexity: `O(n)`
+
+Add `value` to sorted list.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> sl = SortedList()
+>>> sl.add(3)
+>>> sl.add(1)
+>>> sl.add(2)
+>>> sl
+SortedList([1, 2, 3])
+
+:param value: value to add to sorted list
+
+Update sorted list by adding all values from `iterable`.
+
+Runtime complexity: `O(k*log(n))` -- approximate.
+
+>>> sl = SortedList()
+>>> sl.update([3, 1, 2])
+>>> sl
+SortedList([1, 2, 3])
+
+:param iterable: iterable of values to add
+
+Remove `value` from sorted list if it is a member.
+
+If `value` is not a member, do nothing.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> sl = SortedList([1, 2, 3, 4, 5])
+>>> sl.discard(5)
+>>> sl.discard(0)
+>>> sl == [1, 2, 3, 4]
+True
+
+:param value: `value` to discard from sorted list
+
+Remove `value` from sorted list; `value` must be a member.
+
+If `value` is not a member, raise ValueError.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> sl = SortedList([1, 2, 3, 4, 5])
+>>> sl.remove(5)
+>>> sl == [1, 2, 3, 4]
+True
+>>> sl.remove(0)
+Traceback (most recent call last):
+  ...
+ValueError: 0 not in list
+
+:param value: `value` to remove from sorted list
+:raises ValueError: if `value` is not in sorted list
+
+Raise not-implemented error.
+
+Sorted list maintains values in ascending sort order. Values may not be
+reversed in-place.
+
+Use ``reversed(sl)`` for an iterator over values in descending sort
+order.
+
+Implemented to override `MutableSequence.reverse` which provides an
+erroneous default implementation.
+
+:raises NotImplementedError: use ``reversed(sl)`` instead
+
+Return an iterator that slices sorted list from `start` to `stop`.
+
+The `start` and `stop` index are treated inclusive and exclusive,
+respectively.
+
+Both `start` and `stop` default to `None` which is automatically
+inclusive of the beginning and end of the sorted list.
+
+When `reverse` is `True` the values are yielded from the iterator in
+reverse order; `reverse` defaults to `False`.
+
+>>> sl = SortedList('abcdefghij')
+>>> it = sl.islice(2, 6)
+>>> list(it)
+['c', 'd', 'e', 'f']
+
+:param int start: start index (inclusive)
+:param int stop: stop index (exclusive)
+:param bool reverse: yield values in reverse order
+:return: iterator
+
+Create an iterator of values between `minimum` and `maximum`.
+
+Both `minimum` and `maximum` default to `None` which is automatically
+inclusive of the beginning and end of the sorted list.
+
+The argument `inclusive` is a pair of booleans that indicates whether
+the minimum and maximum ought to be included in the range,
+respectively. The default is ``(True, True)`` such that the range is
+inclusive of both minimum and maximum.
+
+When `reverse` is `True` the values are yielded from the iterator in
+reverse order; `reverse` defaults to `False`.
+
+>>> sl = SortedList('abcdefghij')
+>>> it = sl.irange('c', 'f')
+>>> list(it)
+['c', 'd', 'e', 'f']
+
+:param minimum: minimum value to start iterating
+:param maximum: maximum value to stop iterating
+:param inclusive: pair of booleans
+:param bool reverse: yield values in reverse order
+:return: iterator
+
+Return an index to insert `value` in the sorted list.
+
+If the `value` is already present, the insertion point will be before
+(to the left of) any existing values.
+
+Similar to the `bisect` module in the standard library.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> sl = SortedList([10, 11, 12, 13, 14])
+>>> sl.bisect_left(12)
+2
+
+:param value: insertion index of value in sorted list
+:return: index
+
+Return an index to insert `value` in the sorted list.
+
+Similar to `bisect_left`, but if `value` is already present, the
+insertion point will be after (to the right of) any existing values.
+
+Similar to the `bisect` module in the standard library.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> sl = SortedList([10, 11, 12, 13, 14])
+>>> sl.bisect_right(12)
+3
+
+:param value: insertion index of value in sorted list
+:return: index
+
+Return number of occurrences of `value` in the sorted list.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> sl = SortedList([1, 2, 2, 3, 3, 3, 4, 4, 4, 4])
+>>> sl.count(3)
+3
+
+:param value: value to count in sorted list
+:return: count
+
+Return a shallow copy of the sorted list.
+
+Runtime complexity: `O(n)`
+
+:return: new sorted list
+
+Raise not-implemented error.
+
+Implemented to override `MutableSequence.append` which provides an
+erroneous default implementation.
+
+:raises NotImplementedError: use ``sl.add(value)`` instead
+
+Raise not-implemented error.
+
+Implemented to override `MutableSequence.extend` which provides an
+erroneous default implementation.
+
+:raises NotImplementedError: use ``sl.update(values)`` instead
+
+Raise not-implemented error.
+
+:raises NotImplementedError: use ``sl.add(value)`` instead
+
+Remove and return value at `index` in sorted list.
+
+Raise `IndexError` if the sorted list is empty or index is out of
+range.
+
+Negative indices are supported.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> sl = SortedList('abcde')
+>>> sl.pop()
+'e'
+>>> sl.pop(2)
+'c'
+>>> sl
+SortedList(['a', 'b', 'd'])
+
+:param int index: index of value (default -1)
+:return: value
+:raises IndexError: if index is out of range
+
+Return first index of value in sorted list.
+
+Raise ValueError if `value` is not present.
+
+Index must be between `start` and `stop` for the `value` to be
+considered present. The default value, None, for `start` and `stop`
+indicate the beginning and end of the sorted list.
+
+Negative indices are supported.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> sl = SortedList('abcde')
+>>> sl.index('d')
+3
+>>> sl.index('z')
+Traceback (most recent call last):
+  ...
+ValueError: 'z' is not in list
+
+:param value: value in sorted list
+:param int start: start index (default None, start of sorted list)
+:param int stop: stop index (default None, end of sorted list)
+:return: index of value
+:raises ValueError: if value is not present
+
+Sorted-key list is a subtype of sorted list.
+
+The sorted-key list maintains values in comparison order based on the
+result of a key function applied to every value.
+
+All the same methods that are available in `SortedList` are also
+available in `SortedKeyList`.
+
+Additional methods provided:
+
+* `SortedKeyList.key`
+* `SortedKeyList.bisect_key_left`
+* `SortedKeyList.bisect_key_right`
+* `SortedKeyList.irange_key`
+
+Some examples below use:
+
+>>> from operator import neg
+>>> neg
+<built-in function neg>
+>>> neg(1)
+-1
+
+Function used to extract comparison key from values.
+
+Remove all values from sorted-key list.
+
+Runtime complexity: `O(n)`
+
+Add `value` to sorted-key list.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> from operator import neg
+>>> skl = SortedKeyList(key=neg)
+>>> skl.add(3)
+>>> skl.add(1)
+>>> skl.add(2)
+>>> skl
+SortedKeyList([3, 2, 1], key=<built-in function neg>)
+
+:param value: value to add to sorted-key list
+
+Update sorted-key list by adding all values from `iterable`.
+
+Runtime complexity: `O(k*log(n))` -- approximate.
+
+>>> from operator import neg
+>>> skl = SortedKeyList(key=neg)
+>>> skl.update([3, 1, 2])
+>>> skl
+SortedKeyList([3, 2, 1], key=<built-in function neg>)
+
+:param iterable: iterable of values to add
+
+Remove `value` from sorted-key list if it is a member.
+
+If `value` is not a member, do nothing.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> from operator import neg
+>>> skl = SortedKeyList([5, 4, 3, 2, 1], key=neg)
+>>> skl.discard(1)
+>>> skl.discard(0)
+>>> skl == [5, 4, 3, 2]
+True
+
+:param value: `value` to discard from sorted-key list
+
+Remove `value` from sorted-key list; `value` must be a member.
+
+If `value` is not a member, raise ValueError.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> from operator import neg
+>>> skl = SortedKeyList([1, 2, 3, 4, 5], key=neg)
+>>> skl.remove(5)
+>>> skl == [4, 3, 2, 1]
+True
+>>> skl.remove(0)
+Traceback (most recent call last):
+  ...
+ValueError: 0 not in list
+
+:param value: `value` to remove from sorted-key list
+:raises ValueError: if `value` is not in sorted-key list
+
+Create an iterator of values between `minimum` and `maximum`.
+
+Both `minimum` and `maximum` default to `None` which is automatically
+inclusive of the beginning and end of the sorted-key list.
+
+The argument `inclusive` is a pair of booleans that indicates whether
+the minimum and maximum ought to be included in the range,
+respectively. The default is ``(True, True)`` such that the range is
+inclusive of both minimum and maximum.
+
+When `reverse` is `True` the values are yielded from the iterator in
+reverse order; `reverse` defaults to `False`.
+
+>>> from operator import neg
+>>> skl = SortedKeyList([11, 12, 13, 14, 15], key=neg)
+>>> it = skl.irange(14.5, 11.5)
+>>> list(it)
+[14, 13, 12]
+
+:param minimum: minimum value to start iterating
+:param maximum: maximum value to stop iterating
+:param inclusive: pair of booleans
+:param bool reverse: yield values in reverse order
+:return: iterator
+
+Create an iterator of values between `min_key` and `max_key`.
+
+Both `min_key` and `max_key` default to `None` which is automatically
+inclusive of the beginning and end of the sorted-key list.
+
+The argument `inclusive` is a pair of booleans that indicates whether
+the minimum and maximum ought to be included in the range,
+respectively. The default is ``(True, True)`` such that the range is
+inclusive of both minimum and maximum.
+
+When `reverse` is `True` the values are yielded from the iterator in
+reverse order; `reverse` defaults to `False`.
+
+>>> from operator import neg
+>>> skl = SortedKeyList([11, 12, 13, 14, 15], key=neg)
+>>> it = skl.irange_key(-14, -12)
+>>> list(it)
+[14, 13, 12]
+
+:param min_key: minimum key to start iterating
+:param max_key: maximum key to stop iterating
+:param inclusive: pair of booleans
+:param bool reverse: yield values in reverse order
+:return: iterator
+
+Return an index to insert `value` in the sorted-key list.
+
+If the `value` is already present, the insertion point will be before
+(to the left of) any existing values.
+
+Similar to the `bisect` module in the standard library.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> from operator import neg
+>>> skl = SortedKeyList([5, 4, 3, 2, 1], key=neg)
+>>> skl.bisect_left(1)
+4
+
+:param value: insertion index of value in sorted-key list
+:return: index
+
+Return an index to insert `value` in the sorted-key list.
+
+Similar to `bisect_left`, but if `value` is already present, the
+insertion point will be after (to the right of) any existing values.
+
+Similar to the `bisect` module in the standard library.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> from operator import neg
+>>> skl = SortedList([5, 4, 3, 2, 1], key=neg)
+>>> skl.bisect_right(1)
+5
+
+:param value: insertion index of value in sorted-key list
+:return: index
+
+Return an index to insert `key` in the sorted-key list.
+
+If the `key` is already present, the insertion point will be before (to
+the left of) any existing keys.
+
+Similar to the `bisect` module in the standard library.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> from operator import neg
+>>> skl = SortedKeyList([5, 4, 3, 2, 1], key=neg)
+>>> skl.bisect_key_left(-1)
+4
+
+:param key: insertion index of key in sorted-key list
+:return: index
+
+Return an index to insert `key` in the sorted-key list.
+
+Similar to `bisect_key_left`, but if `key` is already present, the
+insertion point will be after (to the right of) any existing keys.
+
+Similar to the `bisect` module in the standard library.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> from operator import neg
+>>> skl = SortedList([5, 4, 3, 2, 1], key=neg)
+>>> skl.bisect_key_right(-1)
+5
+
+:param key: insertion index of key in sorted-key list
+:return: index
+
+Return number of occurrences of `value` in the sorted-key list.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> from operator import neg
+>>> skl = SortedKeyList([4, 4, 4, 4, 3, 3, 3, 2, 2, 1], key=neg)
+>>> skl.count(2)
+2
+
+:param value: value to count in sorted-key list
+:return: count
+
+Return a shallow copy of the sorted-key list.
+
+Runtime complexity: `O(n)`
+
+:return: new sorted-key list
+
+Return first index of value in sorted-key list.
+
+Raise ValueError if `value` is not present.
+
+Index must be between `start` and `stop` for the `value` to be
+considered present. The default value, None, for `start` and `stop`
+indicate the beginning and end of the sorted-key list.
+
+Negative indices are supported.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> from operator import neg
+>>> skl = SortedKeyList([5, 4, 3, 2, 1], key=neg)
+>>> skl.index(2)
+3
+>>> skl.index(0)
+Traceback (most recent call last):
+  ...
+ValueError: 0 is not in list
+
+:param value: value in sorted-key list
+:param int start: start index (default None, start of sorted-key list)
+:param int stop: stop index (default None, end of sorted-key list)
+:return: index of value
+:raises ValueError: if value is not present
+
+Sorted set is a sorted mutable set.
+
+Sorted set values are maintained in sorted order. The design of sorted set
+is simple: sorted set uses a set for set-operations and maintains a sorted
+list of values.
+
+Sorted set values must be hashable and comparable. The hash and total
+ordering of values must not change while they are stored in the sorted set.
+
+Mutable set methods:
+
+* `SortedSet.__contains__`
+* `SortedSet.__iter__`
+* `SortedSet.__len__`
+* `SortedSet.add`
+* `SortedSet.discard`
+
+Sequence methods:
+
+* `SortedSet.__getitem__`
+* `SortedSet.__delitem__`
+* `SortedSet.__reversed__`
+
+Methods for removing values:
+
+* `SortedSet.clear`
+* `SortedSet.pop`
+* `SortedSet.remove`
+
+Set-operation methods:
+
+* `SortedSet.difference`
+* `SortedSet.difference_update`
+* `SortedSet.intersection`
+* `SortedSet.intersection_update`
+* `SortedSet.symmetric_difference`
+* `SortedSet.symmetric_difference_update`
+* `SortedSet.union`
+* `SortedSet.update`
+
+Methods for miscellany:
+
+* `SortedSet.copy`
+* `SortedSet.count`
+* `SortedSet.__repr__`
+* `SortedSet._check`
+
+Sorted list methods available:
+
+* `SortedList.bisect_left`
+* `SortedList.bisect_right`
+* `SortedList.index`
+* `SortedList.irange`
+* `SortedList.islice`
+* `SortedList._reset`
+
+Additional sorted list methods available, if key-function used:
+
+* `SortedKeyList.bisect_key_left`
+* `SortedKeyList.bisect_key_right`
+* `SortedKeyList.irange_key`
+
+Sorted set comparisons use subset and superset relations. Two sorted sets
+are equal if and only if every element of each sorted set is contained in
+the other (each is a subset of the other). A sorted set is less than
+another sorted set if and only if the first sorted set is a proper subset
+of the second sorted set (is a subset, but is not equal). A sorted set is
+greater than another sorted set if and only if the first sorted set is a
+proper superset of the second sorted set (is a superset, but is not equal).
+
+Function used to extract comparison key from values.
+
+Sorted set compares values directly when the key function is none.
+
+Add `value` to sorted set.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> ss = SortedSet()
+>>> ss.add(3)
+>>> ss.add(1)
+>>> ss.add(2)
+>>> ss
+SortedSet([1, 2, 3])
+
+:param value: value to add to sorted set
+
+Remove all values from sorted set.
+
+Runtime complexity: `O(n)`
+
+Return a shallow copy of the sorted set.
+
+Runtime complexity: `O(n)`
+
+:return: new sorted set
+
+Return number of occurrences of `value` in the sorted set.
+
+Runtime complexity: `O(1)`
+
+>>> ss = SortedSet([1, 2, 3, 4, 5])
+>>> ss.count(3)
+1
+
+:param value: value to count in sorted set
+:return: count
+
+Remove `value` from sorted set if it is a member.
+
+If `value` is not a member, do nothing.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> ss = SortedSet([1, 2, 3, 4, 5])
+>>> ss.discard(5)
+>>> ss.discard(0)
+>>> ss == set([1, 2, 3, 4])
+True
+
+:param value: `value` to discard from sorted set
+
+Remove and return value at `index` in sorted set.
+
+Raise `IndexError` if the sorted set is empty or index is out of
+range.
+
+Negative indices are supported.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> ss = SortedSet('abcde')
+>>> ss.pop()
+'e'
+>>> ss.pop(2)
+'c'
+>>> ss
+SortedSet(['a', 'b', 'd'])
+
+:param int index: index of value (default -1)
+:return: value
+:raises IndexError: if index is out of range
+
+Remove `value` from sorted set; `value` must be a member.
+
+If `value` is not a member, raise `KeyError`.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> ss = SortedSet([1, 2, 3, 4, 5])
+>>> ss.remove(5)
+>>> ss == set([1, 2, 3, 4])
+True
+>>> ss.remove(0)
+Traceback (most recent call last):
+  ...
+KeyError: 0
+
+:param value: `value` to remove from sorted set
+:raises KeyError: if `value` is not in sorted set
+
+Return the difference of two or more sets as a new sorted set.
+
+The `difference` method also corresponds to operator ``-``.
+
+``ss.__sub__(iterable)`` <==> ``ss - iterable``
+
+The difference is all values that are in this sorted set but not the
+other `iterables`.
+
+>>> ss = SortedSet([1, 2, 3, 4, 5])
+>>> ss.difference([4, 5, 6, 7])
+SortedSet([1, 2, 3])
+
+:param iterables: iterable arguments
+:return: new sorted set
+
+Remove all values of `iterables` from this sorted set.
+
+The `difference_update` method also corresponds to operator ``-=``.
+
+``ss.__isub__(iterable)`` <==> ``ss -= iterable``
+
+>>> ss = SortedSet([1, 2, 3, 4, 5])
+>>> _ = ss.difference_update([4, 5, 6, 7])
+>>> ss
+SortedSet([1, 2, 3])
+
+:param iterables: iterable arguments
+:return: itself
+
+Return the intersection of two or more sets as a new sorted set.
+
+The `intersection` method also corresponds to operator ``&``.
+
+``ss.__and__(iterable)`` <==> ``ss & iterable``
+
+The intersection is all values that are in this sorted set and each of
+the other `iterables`.
+
+>>> ss = SortedSet([1, 2, 3, 4, 5])
+>>> ss.intersection([4, 5, 6, 7])
+SortedSet([4, 5])
+
+:param iterables: iterable arguments
+:return: new sorted set
+
+Update the sorted set with the intersection of `iterables`.
+
+The `intersection_update` method also corresponds to operator ``&=``.
+
+``ss.__iand__(iterable)`` <==> ``ss &= iterable``
+
+Keep only values found in itself and all `iterables`.
+
+>>> ss = SortedSet([1, 2, 3, 4, 5])
+>>> _ = ss.intersection_update([4, 5, 6, 7])
+>>> ss
+SortedSet([4, 5])
+
+:param iterables: iterable arguments
+:return: itself
+
+Return the symmetric difference with `other` as a new sorted set.
+
+The `symmetric_difference` method also corresponds to operator ``^``.
+
+``ss.__xor__(other)`` <==> ``ss ^ other``
+
+The symmetric difference is all values tha are in exactly one of the
+sets.
+
+>>> ss = SortedSet([1, 2, 3, 4, 5])
+>>> ss.symmetric_difference([4, 5, 6, 7])
+SortedSet([1, 2, 3, 6, 7])
+
+:param other: `other` iterable
+:return: new sorted set
+
+Update the sorted set with the symmetric difference with `other`.
+
+The `symmetric_difference_update` method also corresponds to operator
+``^=``.
+
+``ss.__ixor__(other)`` <==> ``ss ^= other``
+
+Keep only values found in exactly one of itself and `other`.
+
+>>> ss = SortedSet([1, 2, 3, 4, 5])
+>>> _ = ss.symmetric_difference_update([4, 5, 6, 7])
+>>> ss
+SortedSet([1, 2, 3, 6, 7])
+
+:param other: `other` iterable
+:return: itself
+
+Return new sorted set with values from itself and all `iterables`.
+
+The `union` method also corresponds to operator ``|``.
+
+``ss.__or__(iterable)`` <==> ``ss | iterable``
+
+>>> ss = SortedSet([1, 2, 3, 4, 5])
+>>> ss.union([4, 5, 6, 7])
+SortedSet([1, 2, 3, 4, 5, 6, 7])
+
+:param iterables: iterable arguments
+:return: new sorted set
+
+Update the sorted set adding values from all `iterables`.
+
+The `update` method also corresponds to operator ``|=``.
+
+``ss.__ior__(iterable)`` <==> ``ss |= iterable``
+
+>>> ss = SortedSet([1, 2, 3, 4, 5])
+>>> _ = ss.update([4, 5, 6, 7])
+>>> ss
+SortedSet([1, 2, 3, 4, 5, 6, 7])
+
+:param iterables: iterable arguments
+:return: itself
+
+Sorted dict is a sorted mutable mapping.
+
+Sorted dict keys are maintained in sorted order. The design of sorted dict
+is simple: sorted dict inherits from dict to store items and maintains a
+sorted list of keys.
+
+Sorted dict keys must be hashable and comparable. The hash and total
+ordering of keys must not change while they are stored in the sorted dict.
+
+Mutable mapping methods:
+
+* `SortedDict.__getitem__` (inherited from dict)
+* `SortedDict.__setitem__`
+* `SortedDict.__delitem__`
+* `SortedDict.__iter__`
+* `SortedDict.__len__` (inherited from dict)
+
+Methods for adding items:
+
+* `SortedDict.setdefault`
+* `SortedDict.update`
+
+Methods for removing items:
+
+* `SortedDict.clear`
+* `SortedDict.pop`
+* `SortedDict.popitem`
+
+Methods for looking up items:
+
+* `SortedDict.__contains__` (inherited from dict)
+* `SortedDict.get` (inherited from dict)
+* `SortedDict.peekitem`
+
+Methods for views:
+
+* `SortedDict.keys`
+* `SortedDict.items`
+* `SortedDict.values`
+
+Methods for miscellany:
+
+* `SortedDict.copy`
+* `SortedDict.fromkeys`
+* `SortedDict.__reversed__`
+* `SortedDict.__eq__` (inherited from dict)
+* `SortedDict.__ne__` (inherited from dict)
+* `SortedDict.__repr__`
+* `SortedDict._check`
+
+Sorted list methods available (applies to keys):
+
+* `SortedList.bisect_left`
+* `SortedList.bisect_right`
+* `SortedList.count`
+* `SortedList.index`
+* `SortedList.irange`
+* `SortedList.islice`
+* `SortedList._reset`
+
+Additional sorted list methods available, if key-function used:
+
+* `SortedKeyList.bisect_key_left`
+* `SortedKeyList.bisect_key_right`
+* `SortedKeyList.irange_key`
+
+Sorted dicts may only be compared for equality and inequality.
+
+Function used to extract comparison key from keys.
+
+Sorted dict compares keys directly when the key function is none.
+
+Cached reference of sorted keys view.
+
+Deprecated in version 2 of Sorted Containers. Use
+`SortedDict.keys` instead.
+
+Remove all items from sorted dict.
+
+Runtime complexity: `O(n)`
+
+Return a shallow copy of the sorted dict.
+
+Runtime complexity: `O(n)`
+
+:return: new sorted dict
+
+Return a new sorted dict initailized from `iterable` and `value`.
+
+Items in the sorted dict have keys from `iterable` and values equal to
+`value`.
+
+Runtime complexity: `O(n*log(n))`
+
+:return: new sorted dict
+
+Return new sorted keys view of the sorted dict's keys.
+
+See `SortedKeysView` for details.
+
+:return: new sorted keys view
+
+Return new sorted items view of the sorted dict's items.
+
+See `SortedItemsView` for details.
+
+:return: new sorted items view
+
+Return new sorted values view of the sorted dict's values.
+
+See `SortedValuesView` for details.
+
+:return: new sorted values view
+
+Remove and return value for item identified by `key`.
+
+If the `key` is not found then return `default` if given. If `default`
+is not given then raise `KeyError`.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> sd = SortedDict({'a': 1, 'b': 2, 'c': 3})
+>>> sd.pop('c')
+3
+>>> sd.pop('z', 26)
+26
+>>> sd.pop('y')
+Traceback (most recent call last):
+  ...
+KeyError: 'y'
+
+:param key: `key` for item
+:param default: `default` value if key not found (optional)
+:return: value for item
+:raises KeyError: if `key` not found and `default` not given
+
+Remove and return ``(key, value)`` pair at `index` from sorted dict.
+
+Optional argument `index` defaults to -1, the last item in the sorted
+dict. Specify ``index=0`` for the first item in the sorted dict.
+
+If the sorted dict is empty, raises `KeyError`.
+
+If the `index` is out of range, raises `IndexError`.
+
+Runtime complexity: `O(log(n))`
+
+>>> sd = SortedDict({'a': 1, 'b': 2, 'c': 3})
+>>> sd.popitem()
+('c', 3)
+>>> sd.popitem(0)
+('a', 1)
+>>> sd.popitem(100)
+Traceback (most recent call last):
+  ...
+IndexError: list index out of range
+
+:param int index: `index` of item (default -1)
+:return: key and value pair
+:raises KeyError: if sorted dict is empty
+:raises IndexError: if `index` out of range
+
+Return ``(key, value)`` pair at `index` in sorted dict.
+
+Optional argument `index` defaults to -1, the last item in the sorted
+dict. Specify ``index=0`` for the first item in the sorted dict.
+
+Unlike `SortedDict.popitem`, the sorted dict is not modified.
+
+If the `index` is out of range, raises `IndexError`.
+
+Runtime complexity: `O(log(n))`
+
+>>> sd = SortedDict({'a': 1, 'b': 2, 'c': 3})
+>>> sd.peekitem()
+('c', 3)
+>>> sd.peekitem(0)
+('a', 1)
+>>> sd.peekitem(100)
+Traceback (most recent call last):
+  ...
+IndexError: list index out of range
+
+:param int index: index of item (default -1)
+:return: key and value pair
+:raises IndexError: if `index` out of range
+
+Return value for item identified by `key` in sorted dict.
+
+If `key` is in the sorted dict then return its value. If `key` is not
+in the sorted dict then insert `key` with value `default` and return
+`default`.
+
+Optional argument `default` defaults to none.
+
+Runtime complexity: `O(log(n))` -- approximate.
+
+>>> sd = SortedDict()
+>>> sd.setdefault('a', 1)
+1
+>>> sd.setdefault('a', 10)
+1
+>>> sd
+SortedDict({'a': 1})
+
+:param key: key for item
+:param default: value for item (default None)
+:return: value for item identified by `key`
+
+Update sorted dict with items from `args` and `kwargs`.
+
+Overwrites existing items.
+
+Optional arguments `args` and `kwargs` may be a mapping, an iterable of
+pairs or keyword arguments. See `SortedDict.__init__` for
+details.
+
+:param args: mapping or iterable of pairs
+:param kwargs: keyword arguments mapping
+
+Sorted keys view is a dynamic view of the sorted dict's keys.
+
+When the sorted dict's keys change, the view reflects those changes.
+
+The keys view implements the set and sequence abstract base classes.
+
+Sorted items view is a dynamic view of the sorted dict's items.
+
+When the sorted dict's items change, the view reflects those changes.
+
+The items view implements the set and sequence abstract base classes.
+
+Sorted values view is a dynamic view of the sorted dict's values.
+
+When the sorted dict's values change, the view reflects those changes.
+
+The values view implements the sequence abstract base class.
+
+Sorted Dict
+==============
+
+Sorted Containers is an Apache2 licensed Python sorted
+collections library, written in pure-Python, and fast as C-extensions. The
+introduction is the best way to get started.
+
+Sorted dict implementations:
+
+.. currentmodule:: sortedcontainers
+
+* `SortedDict`
+* `SortedKeysView`
+* `SortedItemsView`
+* `SortedValuesView`
+
+Decorator to make a repr function return fillvalue for a recursive call.
+
+Sorted List
+==============
+
+Sorted Containers is an Apache2 licensed Python sorted
+collections library, written in pure-Python, and fast as C-extensions. The
+introduction is the best way to get started.
+
+Sorted list implementations:
+
+.. currentmodule:: sortedcontainers
+
+* `SortedList`
+* `SortedKeyList`
+
+Identity function.
+
+Sorted Set
+=============
+
+Sorted Containers is an Apache2 licensed Python sorted
+collections library, written in pure-Python, and fast as C-extensions. The
+introduction is the best way to get started.
+
+Sorted set implementations:
+
+.. currentmodule:: sortedcontainers
+
+* `SortedSet`

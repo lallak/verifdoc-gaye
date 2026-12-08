@@ -1,0 +1,23 @@
+{
+  "modele": "HuggingFaceTB/SmolLM2-135M",
+  "categorie": "docstrings",
+  "contexte": "S",
+  "tokens": [
+    {
+      "token": "orted",
+      "logprob": -9.773724555969238,
+      "probabilite": 5.692792545349381e-05
+    },
+    {
+      "token": " Con",
+      "logprob": -9.442508697509766,
+      "probabilite": 7.92812661460209e-05
+    },
+    {
+      "token": "tainers",
+      "logprob": -0.9795584678649902,
+      "probabilite": 0.37547684735112
+    }
+  ],
+  "perplexite_3_tokens": 838.7650015934549
+}

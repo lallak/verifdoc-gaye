@@ -1,0 +1,22 @@
+{
+  "qwen3:1.7b": {
+    "taille_fichier_go": 1.359,
+    "memoire_chargee_go": 1.887,
+    "contexte_charge": 4096,
+    "essais": 75,
+    "pass@1": 0.413,
+    "debit_median_tokens_s": 31.2,
+    "latence_mediane_s": 4.27,
+    "latence_p95_s": 11.5
+  },
+  "qwen3:1.7b-q8_0": {
+    "taille_fichier_go": 2.22,
+    "memoire_chargee_go": 2.747,
+    "contexte_charge": 4096,
+    "essais": 75,
+    "pass@1": 0.387,
+    "debit_median_tokens_s": 24.55,
+    "latence_mediane_s": 5.01,
+    "latence_p95_s": 20.23
+  }
+}

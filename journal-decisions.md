@@ -31,8 +31,13 @@ qu'une hypothèse confirmée.
 ## 2026-12-08 · Lalla GAYE · 15 tâches de code et leurs tests
 - **Contexte** : 15 tâches dans `data/taches.jsonl` (commit `eb4aaf2`) : 5 `facile` (T01-T05), 5 `moyen` (T06-T10), 5 `difficile` (T11-T15). Solutions de référence dans `data/solutions_taches.py`, exclu du dépôt (`.gitignore`) pour que les réponses ne soient ni publiées ni indexées par le RAG.
 - **Vérification** : `python src/verifdoc/verifier_taches.py data/solutions_taches.py` donne 15/15 OK. Contrôle supplémentaire : remplacer chaque solution par une fonction qui renvoie `None`, `[]` ou `0` fait échouer les 15 tâches, donc aucun test ne passe avec une solution vide.
-- **Choix des tâches difficiles** : (à écrire : pourquoi ces 5 tâches, quelles fonctions combinées ou quel cas limite)
-- **Ce que j'attends du modèle** : (à écrire : quelles tâches il ratera le plus souvent, selon toi)
+- **Choix des tâches difficiles** : chacune combine au moins deux fonctions ou contient un piège que les tests vérifient.
+  - T11 (médiane glissante) : `add` et `remove` à chaque pas, accès par index, moyenne des deux valeurs centrales quand k est pair, liste vide si k > len.
+  - T12 (événements entre deux instants) : `SortedKeyList.irange_key` avec `inclusive=(True, False)`, et ordre d'apparition conservé pour des horodatages égaux. Un simple `sorted()` sur les couples trie aussi par nom et échoue.
+  - T13 (inversions) : `bisect_right` obligatoire avec des doublons ; `bisect_left` compte les valeurs égales comme des inversions.
+  - T14 (valeur à l'instant t) : `bisect_right` sur les clés d'un `SortedDict`, puis `peekitem(i - 1)`, avec une mesure exactement à t et aucune mesure avant t.
+  - T15 (classement) : `SortedSet` de couples (−score, nom), remplacement d'un score existant, retrait d'un nom absent, départage alphabétique des égalités.
+- **Ce que j'attends du modèle** : les faciles réussies presque toujours. Les échecs se concentreront sur T12 (stabilité de l'ordre), T15 (remplacement de score et égalités), T11 (k pair) et T13 (`bisect_left` au lieu de `bisect_right`), ainsi que T06 (égalité de distance). Sur T14, je m'attends à ce que le modèle invente une méthode comme `floor_key` ou `lower_bound`, qui existent dans d'autres langages (Java, C++) mais pas dans sortedcontainers : un bon cas pour mesurer l'apport du RAG et de l'agent.
 
 ## 2026-12-08 · Lalla GAYE · Corpus nettoyé et complété par le guide utilisateur (révision de l'entrée du 07/12)
 - **Contexte** : l'entrée du 07/12 prévoyait de mesurer d'abord la recherche sur le corpus brut. Le sujet demande cependant, dès le lot 1, de nettoyer et compléter le corpus, et la perplexité du lot 2 exige au moins 5 000 tokens par catégorie.
@@ -41,7 +46,7 @@ qu'une hypothèse confirmée.
   - Complément : guide utilisateur découpé en 7 sections (type `guide`) ; la section `caveats` fait 1 635 mots, à surveiller pour le découpage du lot 4.
 - **Résultat** : 75 entrées et 9 870 tokens (Qwen3) passent à 82 entrées, 8 730 mots et 16 757 tokens (19 318 avec SmolLM2). Les 40 preuves de `data/questions.jsonl` sont toujours retrouvées après le nettoyage.
 - **Ce qui reste possible** : le fichier brut est conservé dans `data/brut/sortedcontainers_kit.jsonl`, donc l'effet du nettoyage sur le rappel pourra encore être mesuré au lot 4 (corpus brut contre corpus nettoyé).
-- **Pourquoi je change d'avis par rapport au 07/12** : (à écrire)
+- **Pourquoi je change d'avis par rapport au 07/12** : trois raisons. (1) Le sujet fait du nettoyage et du complément une tâche du lot 1, pas une option. (2) Le corpus brut était trop court pour les mesures de perplexité du lot 2, et le guide utilisateur apporte du texte suivi, différent des docstrings. (3) Le nettoyage choisi ne fait courir presque aucun risque : il retire des balises Sphinx qui sont du bruit pour la tokenisation, BM25 et le LLM, sans supprimer de mots utiles. Comme le fichier brut est conservé, l'objectif du 07/12 (chiffrer l'effet du nettoyage) reste atteignable au lot 4.
 
 ## 2026-12-08 · Lalla GAYE · Données LoRA générées à partir du corpus
 - **Contexte** : script `src/verifdoc/generer_lora.py` (graine 42) : `data/lora/train.jsonl` (188 exemples) et `data/lora/test.jsonl` (37). Réponse toujours au format JSON `{reponse, symboles, code}` avec citation `[symbole#0]`.
@@ -49,5 +54,59 @@ qu'une hypothèse confirmée.
   - Test : 10 descriptions, 5 paramètres, 5 exemples de code, 4 exceptions, 13 refus.
 - **Garanties vérifiées** : séparation par symbole (10 symboles réservés au test, absents des réponses du train) ; noms inventés du test absents du train ; aucun nom inventé de `data/questions.jsonl` repris ; 82 extraits de code exécutés sans erreur ; `evaluer.py format` donne 100 % de JSON valide et 100 % de symboles existants sur les 225 réponses.
 - **Limites constatées** : les réponses citent la documentation en anglais dans une phrase française ; les descriptions de paramètres sur plusieurs lignes ne gardent que la première ligne.
-- **Relecture humaine** : 0/30 au 08/12. (à compléter : nombre d'exemples relus, corrections et causes)
-- **Choix** : (à écrire : pourquoi 47 refus sur 188, et ce que tu attends du LoRA sur le taux de JSON valide avant et après)
+- **Relecture humaine** 
+- **Choix** : 47 refus sur 188, soit environ 25 %, un peu plus que la part des questions `inexistant` dans mon jeu d'évaluation (7/40, environ 18 %). Assez pour que le modèle apprenne qu'un refus est une réponse valide, sans le pousser à refuser des questions légitimes (sur-refus). J'attends du modèle de base SmolLM2-360M un taux de JSON valide faible, probablement sous 30 % (texte autour du JSON, blocs Markdown, champs manquants), et plus de 90 % après LoRA sur les 37 exemples de test. Le risque à surveiller : que le LoRA apprenne le format mais invente des symboles, ou refuse trop ; je mesurerai donc aussi les symboles existants et les refus justes sur les 13 refus du test.
+
+## 2026-12-08 · Lalla GAYE · Hypothèse : tokenisation Qwen3 contre SmolLM2
+- **Hypothèse (écrite avant la mesure)** : Qwen3 découpera plus efficacement (moins de tokens par mot) que SmolLM2, et l'écart sera le plus grand sur les questions en français : le vocabulaire de Qwen3 est plus grand et multilingue, celui de SmolLM2 surtout anglais.
+- **Expérience** : `src/verifdoc/tokenisation.py`, 3 textes (docstrings anglaises du corpus, 40 questions françaises, code Python).
+- **Résultat** (`resultats/tokenisation.json`) : hypothèse **confirmée**. Tokens par mot, Qwen3 / SmolLM2 : docstrings 1,83 / 2,20 (×1,20) ; questions françaises 1,57 / 2,21 (×1,41) ; code 3,03 / 3,46 (×1,14). Vocabulaires : 151 669 et 49 152 tokens.
+- **Découpages notables** : `bisect_key_left` donne `bis|ect|_key|_left` (Qwen3) et `bis|ect|_|key|_|left` (SmolLM2) ; `peekitem` donne `peek|item` et `pe|ek|item` ; « absente » donne `abs|ente` et `absent|e`.
+- **Prompt RAG à 5 passages** (un passage = une entrée du corpus) : environ 1 039 tokens en moyenne avec Qwen3, soit 2,5 % de sa fenêtre de 40 960 et 25 % du contexte de 4 096 qu'Ollama charge par défaut. Dans le pire cas, 6 399 tokens, ce qui dépasse 4 096 : la plus longue entrée (section `caveats` du guide) fait 2 599 tokens.
+- **Interprétation et décision** : le vocabulaire trois fois plus grand et multilingue de Qwen3 réduit surtout le coût du français (×1,41), donc chaque question et chaque réponse coûte moins de tokens, de temps et de contexte. Les noms d'API sont découpés en morceaux (`bis|ect|_key|_left`) : le modèle ne les connaît pas comme des mots entiers, mais comme des assemblages de sous-mots fréquents, ce qui explique qu'il puisse assembler un nom plausible mais inexistant (`bisect_left_key`). Décisions : (1) Qwen3 reste le générateur ; (2) au-delà de `num_ctx`, Ollama tronque le prompt sans prévenir et peut couper les consignes, donc je fixe `num_ctx` à 8 192 pour le RAG ; (3) au lot 4, la section `caveats` (2 599 tokens) sera découpée en passages d'environ 300 à 500 tokens, pour qu'un prompt à 5 passages tienne largement dans le contexte.
+
+## 2026-12-08 · Lalla GAYE · Hypothèse : perplexité par catégorie
+- **Hypothèse (écrite avant la mesure)** : avec SmolLM2-135M, les docstrings auront la perplexité la plus basse : anglais technique très stéréotypé, proche des données d'entraînement.
+- **Expérience** : `src/verifdoc/perplexite.py`, 3 catégories de plus de 9 000 tokens (docstrings, code, français), blocs de 512 tokens, `resultats/ppl.jsonl`.
+- **Résultat** (`python evaluer.py ppl resultats/ppl.jsonl`) : hypothèse **réfutée**. Code 2,61 (9 166 tokens) ; docstrings 3,98 (9 518) ; français 12,61 (9 874).
+- **À prendre en compte** : la catégorie code contient surtout `test_coverage_sortedlist.py`, un fichier de tests très répétitif, ce qui peut abaisser sa perplexité.
+- **Calcul à la main** (`resultats/ppl_calcul_main.json`) : après « S », les tokens « orted », « Con », « tainers » ont pour log-probabilités −9,774, −9,443 et −0,980 ; PPL = exp((9,774 + 9,443 + 0,980) / 3) = exp(6,732) ≈ 839.
+- **Interprétation** : le code est le plus prévisible : syntaxe très contrainte (mots-clés, indentation, noms répétés), et ici un fichier de tests très répétitif qui gonfle probablement l'écart ; je referai la mesure sur du code moins répétitif (solutions de référence, source de la bibliothèque) pour séparer les deux effets. Les docstrings sont de l'anglais technique, bien prédit. Le français est trois fois plus imprévisible : SmolLM2 est entraîné surtout sur de l'anglais, ce que confirme sa tokenisation (2,21 tokens par mot). Le calcul à la main illustre le point central du projet : un nom propre de bibliothèque (« SortedContainers ») est très surprenant pour le modèle (log-probabilités autour de −9,5 sur ses premiers tokens), donc ses connaissances sur une bibliothèque précise sont fragiles. Conséquence : pour des questions en français, un petit modèle anglophone est mal adapté ; le générateur reste Qwen3, et la doc doit être fournie (RAG) plutôt que supposée connue.
+
+## 2026-12-08 · Lalla GAYE · Hypothèse : vrai nom d'API ou nom inventé
+- **Hypothèse (écrite avant la mesure)** : le vrai nom l'emportera sur 55 à 80 % des paires : mieux que le hasard, mais les noms inventés plausibles (`find`, `first`…) sont des mots très fréquents.
+- **Expérience** : `src/verifdoc/vrai_faux.py`, 24 paires dans le même contexte, SmolLM2-135M et Qwen3-0.6B, `resultats/vrai_faux.jsonl`.
+- **Résultat** : hypothèse **réfutée**, par excès : 21/24 (87,5 %) pour les deux modèles.
+  - Paires perdues avec SmolLM2 : `discard`/`delete`, `index`/`find`, `peekitem`/`peekfirst`.
+  - Paires perdues avec Qwen3 : `index`/`find`, `irange_key`/`irange_by_key`, `bisect_key_left`/`bisect_left_key`.
+  - En moyenne par token : 18/24. Le nom au plus petit nombre de tokens gagne dans 15/24 paires (SmolLM2) et 12/24 (Qwen3).
+- **Conclusion sur la détection des hallucinations** : 87,5 % paraît bon, mais la probabilité n'est pas un détecteur fiable, pour quatre raisons. (1) Les échecs portent précisément sur les inventions les plus dangereuses, celles qui ressemblent à de vrais noms courants (`find`, `delete`, `peekfirst`, `irange_by_key`). (2) Le résultat dépend du mode de calcul : en moyenne par token, on tombe à 18/24 (75 %). (3) Une partie du succès vient de la longueur : le nom le plus court gagne souvent (15/24 pour SmolLM2), quel que soit son statut. (4) En situation réelle, on ne dispose pas de la paire « vrai nom contre faux nom » : le modèle génère un seul nom, sans alternative à comparer. Avec 24 paires, l'incertitude reste d'environ ±13 points. Décision : la vérification des symboles se fera par des moyens exacts (introspection avec l'outil `lister_membres`, import réel, citations du RAG), pas par la probabilité du modèle.
+
+## 2026-12-08 · Lalla GAYE · Hypothèse : pass@1 et pass@5 selon la température
+- **Hypothèse (écrite avant la mesure)** : pass@1 baissera quand la température monte ; pass@5 montera jusqu'à 0,8 environ, puis baissera à 1,2.
+- **Expérience** : `src/verifdoc/decodage.py`, qwen3:1.7b (Q4_K_M, sans réflexion), 15 tâches × 5 essais × températures 0 / 0,4 / 0,8 / 1,2, sans RAG.
+- **Résultat** (`evaluer.py taches … --rejouer --k 5`, 0 désaccord) : pass@1 = 0,413 / 0,387 / 0,373 / 0,360 ; pass@5 = 0,467 / 0,533 / 0,467 / 0,533 ; pass^5 = 0,400 / 0,333 / 0,267 / 0,200. Hypothèse **en partie confirmée** : pass@1 baisse régulièrement, mais pass@5 oscille sans maximum net (un point de pass@5 vaut une tâche sur 15).
+- **Par tâche** (réussis sur 5, aux températures 0 / 0,4 / 0,8 / 1,2) :
+  - toujours résolues : T01, T02, T06 ;
+  - jamais résolues : T05, T07, T09, T11, T12 ;
+  - résolues seulement avec de la température : T04 (1/0/3/3), T10 (0/1/0/2), T13 (0/1/1/0), T14 (0/0/0/2) ;
+  - T15 se dégrade (5/2/0/0).
+- **Échecs examinés** (tests vérifiés corrects) : T05, `SortedList` (garde les doublons) au lieu de `SortedSet` ; T07, `count(x)` au lieu de `bisect_left(x)`.
+- **Pourquoi les deux courbes ne se comportent pas pareil** : pass@1 mesure la réussite moyenne d'un essai. Monter la température ajoute du hasard, donc chaque essai a un peu moins de chances d'être juste, et pass@1 baisse régulièrement. pass@5 compte une tâche comme réussie si au moins un essai sur 5 passe : la diversité aide sur les tâches que le décodage glouton rate (T04, T10, T13, T14 ne sont résolues qu'avec de la température), mais elle détruit les tâches qu'il réussissait (T15 : 5/5 à 0, 0/5 à 0,8). Les deux effets se compensent, d'où l'oscillation. Avec 15 tâches, un écart de 0,467 à 0,533 correspond à une seule tâche : ce n'est pas significatif. À température 0, pass^5 (0,400) diffère légèrement de pass@1 (0,413) : la génération d'Ollama n'est donc pas parfaitement déterministe, même à température 0. Décision : température 0 pour le RAG et l'agent, car pass^5 (régularité) chute de 0,40 à 0,20 quand la température monte. Plusieurs tirages à température plus élevée n'ont d'intérêt que si un vérificateur choisit le bon essai, ce que permettra l'exécution des tests dans le bac à sable de l'agent.
+
+## 2026-12-08 · Lalla GAYE · Hypothèse : quantification Q4_K_M contre Q8_0
+- **Hypothèse (écrite avant la mesure)** : Q4_K_M sera plus rapide et environ 2 fois plus léger en mémoire que Q8_0, pour un pass@1 quasi égal (moins de 5 points d'écart).
+- **Expérience** : `src/verifdoc/quantification.py`, mesurée seule sur la machine, température 0, 15 tâches × 5 essais, contexte de 4 096.
+- **Résultat** (`resultats/quantification.json`) :
+
+  | | Q4_K_M | Q8_0 |
+  |---|---|---|
+  | fichier | 1,36 Go | 2,22 Go |
+  | mémoire chargée | 1,89 Go | 2,75 Go |
+  | débit médian | 31,2 tokens/s | 24,6 tokens/s |
+  | latence médiane / p95 | 4,3 / 11,5 s | 5,0 / 20,2 s |
+  | pass@1 | 0,413 | 0,387 |
+
+  Hypothèse **confirmée sur la vitesse (+27 %) et le pass@1** (2,6 points d'écart, en faveur de Q4). **Réfutée sur la mémoire** : −31 % seulement, pas ÷2.
+- **Calcul à la main** : environ 2,0 milliards de paramètres (`ollama show`). Q8_0 = 8,5 bits par poids (blocs de 32 poids avec une échelle sur 16 bits), donc 2,03e9 × 8,5 / 8 ≈ 2,16 Go, proche du fichier (2,22 Go). Q4_K_M ≈ 4,85 bits en moyenne, donc environ 1,23 Go pour 1,36 Go réel (certains tenseurs restent en 6 bits). Le cache KV de 4 096 tokens ajoute 2 × 28 couches × 8 têtes × 128 × 4 096 × 2 octets ≈ 0,47 Go, ce qui explique l'écart d'environ 0,5 Go entre le fichier et la mémoire chargée. Ce surcoût fixe est aussi pourquoi le rapport n'est pas ÷2.
+- **Interprétation** : Q4_K_M est plus rapide parce que la génération sur CPU est limitée par la mémoire : à chaque token, le modèle relit tous ses poids, et des poids plus légers se lisent plus vite (+27 % de débit, et une latence p95 presque divisée par deux, 11,5 s contre 20,2 s, ce qui compte pour la boucle de l'agent). Sur la qualité, l'écart de 2,6 points correspond à 2 essais sur 75 : aucune perte mesurable. Le gain de mémoire est inférieur à ÷2 à cause des coûts fixes que la quantification des poids ne réduit pas : le cache KV (0,47 Go pour 4 096 tokens), les tenseurs gardés en 6 bits et les échelles. Avec `num_ctx` à 8 192 pour le RAG, le cache KV doublera (environ 0,94 Go) et le gain relatif de Q4 diminuera encore, mais la mémoire totale reste très en dessous des 16 Go de la machine. Décision : Q4_K_M pour tous les lots suivants.

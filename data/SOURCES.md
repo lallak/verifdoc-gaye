@@ -50,3 +50,13 @@ python src/verifdoc/stats_corpus.py --tokenizer Qwen/Qwen3-0.6B
 | Tokens (tokenizer SmolLM2-135M) | | 19 318 |
 
 Symboles par type : 57 méthodes, 7 classes, 5 propriétés, 4 modules, 2 fonctions.
+
+## Textes de la mesure de perplexité (lot 2)
+
+Produits dans `data/ppl/` par `python src/verifdoc/preparer_ppl.py` ; ils ne font pas partie du corpus RAG.
+
+| Catégorie | Source | Licence | Fichier brut |
+|---|---|---|---|
+| docstrings | champs `doc` des 75 entrées API du corpus nettoyé | Apache-2.0 | `data/corpus/sortedcontainers.jsonl` |
+| code | exemples `>>>` du corpus, et fichier `tests/test_coverage_sortedlist.py` du dépôt sortedcontainers, tag `v2.4.0` | Apache-2.0 | `data/brut/test_coverage_sortedlist.py` |
+| français | articles de Wikipédia en français « Algorithme de tri » (révision 241229562) et « Arbre binaire de recherche » (révision 229986906), récupérés le 08/12/2026 par l'API de Wikipédia (`prop=extracts`, texte brut), titres de section retirés | CC BY-SA 4.0 (attribution : contributeurs de Wikipédia) | `data/brut/wikipedia_fr/` |
