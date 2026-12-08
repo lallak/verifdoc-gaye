@@ -1,6 +1,6 @@
 # VérifDoc : assistant de documentation pour `sortedcontainers`
 
-> Lalla GAYE (travail seule) · Groupe n° 9 · Cours « Grands modèles de langage », 2026
+Lalla GAYE · Groupe n° 9 · Cours « Large Language Models », 2026
 
 Assistant local qui répond en français sur la bibliothèque `sortedcontainers` 2.4.0 à partir de sa documentation,
 cite ses sources, refuse d'inventer des fonctions et vérifie son code en l'exécutant.
