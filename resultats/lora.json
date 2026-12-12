@@ -1,0 +1,34 @@
+{
+  "modele": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "cibles": [
+    "q_proj",
+    "v_proj"
+  ],
+  "r": 8,
+  "alpha": 16,
+  "dropout": 0.05,
+  "lr": 0.0002,
+  "epoques": 3,
+  "exemples_par_pas": 4,
+  "pas": 129,
+  "exemples_entrainement": 169,
+  "exemples_validation": 19,
+  "exemples_test": 37,
+  "dimensions": {
+    "hidden_size": 960,
+    "d_kv": 320,
+    "couches": 32
+  },
+  "parametres_par_couche_a_la_main": {
+    "q_proj": 15360,
+    "v_proj": 10240
+  },
+  "parametres_entrainables_a_la_main": 819200,
+  "parametres_entrainables_peft": 819200,
+  "parametres_total": 362640320,
+  "perte_validation_initiale": 1.212899811260617,
+  "perte_validation_finale": 0.466342256204251,
+  "duree_generation_avant_s": 2,
+  "duree_entrainement_s": 3249,
+  "duree_totale_s": 3807
+}

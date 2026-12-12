@@ -4,7 +4,9 @@ Usage :
     python src/verifdoc/figures.py
 Sorties (figures/) :
   - decodage_passk.png : pass@1 et pass@5 selon la température (resultats/decodage.jsonl) ;
-  - lora_pertes.png    : pertes d'entraînement et de validation du LoRA (resultats/lora_pertes.jsonl).
+  - lora_pertes.png    : pertes d'entraînement et de validation du LoRA (resultats/lora_pertes.jsonl) ;
+  - rag_rappel_type.png : rappel@5 par configuration et type de question (resultats/recherche.jsonl) ;
+  - rag_taille_fenetre.png : rappel@5 selon la taille des fenêtres (resultats/recherche_taille.jsonl).
 pass@k est calculé avec l'estimateur non biaisé d'evaluer.py (Chen et al., 2021), moyenné sur les tâches.
 """
 import json
@@ -18,9 +20,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from evaluer import pass_at_k  # noqa: E402
+from evaluer import est_pertinent, pass_at_k  # noqa: E402
 
-BLEU, ORANGE = "#257de0", "#f47230"          # emplacements 1 et 2 de la palette catégorielle
+BLEU, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"  # emplacements 1 à 3 de la palette catégorielle
 TEXTE, TEXTE_2, GRILLE = "#1f1f1f", "#6b6b6b", "#e6e6e6"
 DOSSIER = Path("figures")
 
@@ -92,13 +94,14 @@ def figure_lora():
             markeredgecolor="white", markeredgewidth=2, label="validation", zorder=3)
     ax.annotate(f"{val[-1][1]:.3f}", val[-1], xytext=(8, 0), textcoords="offset points",
                 va="center", color=TEXTE, fontsize=8)
-    ax.annotate(f"{val[0][1]:.3f}", val[0], xytext=(8, 0), textcoords="offset points",
-                va="center", color=TEXTE, fontsize=8)
-    ax.set_title("LoRA sur SmolLM2-360M-Instruct : perte (entropie croisée, réponse seule)",
+    ax.annotate(f"{val[0][1]:.3f}", val[0], xytext=(-6, -14), textcoords="offset points",
+                ha="right", va="center", color=TEXTE, fontsize=8)
+    ax.set_title("LoRA sur SmolLM2-360M-Instruct : perte sur la réponse",
                  loc="left", color=TEXTE, fontsize=11)
     ax.set_xlabel("époque", color=TEXTE_2, fontsize=9)
     ax.set_ylabel("perte (nats/token)", color=TEXTE_2, fontsize=9)
     ax.set_ylim(bottom=0)
+    ax.set_xlim(-0.25, 3.25)
     ax.legend(frameon=False, fontsize=9, labelcolor=TEXTE)
     fig.tight_layout()
     fig.savefig(DOSSIER / "lora_pertes.png")
@@ -106,7 +109,92 @@ def figure_lora():
     print("figures/lora_pertes.png : validation", round(val[0][1], 3), "->", round(val[-1][1], 3))
 
 
+def rappel_a5(fichier):
+    """{config: {type: [0/1 par question]}} : 1 si un passage pertinent est dans les 5 premiers (comme evaluer.py)."""
+    questions = {q["id"]: q for q in lire_jsonl("data/questions.jsonl")}
+    res = defaultdict(lambda: defaultdict(list))
+    for r in lire_jsonl(fichier):
+        q = questions[r["qid"]]
+        if not q.get("preuves"):
+            continue
+        ok = any(est_pertinent(p, pr) for p in r["passages"][:5] for pr in q["preuves"])
+        res[r["config"]][q["type"]].append(int(ok))
+    return res
+
+
+def figure_rappel_type():
+    p = Path("resultats/recherche.jsonl")
+    if not p.exists():
+        return
+    res = rappel_a5(p)
+    configs = sorted(res, key=lambda c: (c.split("_")[1], ["bm25", "dense", "rrf"].index(c.split("_")[0])))
+    types = ["parametre", "defaut", "exception", "comparaison", "reformulation"]
+    valeurs = [[sum(res[c][t]) / len(res[c][t]) for t in types] for c in configs]
+    totaux = [sum(sum(v) for v in res[c].values()) / sum(len(v) for v in res[c].values()) for c in configs]
+    fig, ax = plt.subplots(figsize=(7.2, 3.9), dpi=200)
+    from matplotlib.colors import LinearSegmentedColormap
+    rampe = LinearSegmentedColormap.from_list("bleu", ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"])
+    ax.imshow(valeurs, cmap=rampe, vmin=0, vmax=1, aspect="auto")
+    for i, ligne in enumerate(valeurs):
+        for j, v in enumerate(ligne):
+            ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=8.5, color="white" if v >= 0.55 else TEXTE)
+    ax.set_xticks(range(len(types)), [f"{t}\n(n={len(res[configs[0]][t])})" for t in types], fontsize=8.5, color=TEXTE_2)
+    ax.set_yticks(range(len(configs)), [f"{c}  ({tot:.2f})" for c, tot in zip(configs, totaux)], fontsize=8.5, color=TEXTE)
+    ax.tick_params(length=0)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.set_xticks([x - 0.5 for x in range(1, len(types))], minor=True)
+    ax.set_yticks([y - 0.5 for y in range(1, len(configs))], minor=True)
+    ax.grid(which="minor", color="white", linewidth=2)
+    ax.tick_params(which="minor", length=0)
+    ax.set_title("Rappel@5 par type de question (entre parenthèses : tous types)",
+                 loc="left", color=TEXTE, fontsize=10.5)
+    fig.tight_layout()
+    fig.savefig(DOSSIER / "rag_rappel_type.png")
+    plt.close(fig)
+    print("figures/rag_rappel_type.png :", dict(zip(configs, [round(t, 3) for t in totaux])))
+
+
+def figure_taille_fenetre():
+    p = Path("resultats/recherche_taille.jsonl")
+    if not p.exists():
+        return
+    res = rappel_a5(p)
+    ref = rappel_a5("resultats/recherche.jsonl") if Path("resultats/recherche.jsonl").exists() else {}
+    fig, ax = plt.subplots(figsize=(6.4, 3.8), dpi=200)
+    style(ax)
+    for m, couleur, marqueur, trait in (("rrf", BLEU, "o", "-"), ("dense", ORANGE, "s", "--"), ("bm25", AQUA, "^", ":")):
+        tailles = sorted(int(c.split("fenetre")[1]) for c in res if c.startswith(m + "_"))
+        ys = [sum(sum(v) for v in res[f"{m}_fenetre{n}"].values()) / sum(len(v) for v in res[f"{m}_fenetre{n}"].values())
+              for n in tailles]
+        ax.plot(tailles, ys, color=couleur, linewidth=2, linestyle=trait, marker=marqueur, markersize=8,
+                markeredgecolor="white", markeredgewidth=2, label=m.upper() if m != "dense" else "dense", zorder=3)
+        if m == "rrf":
+            for x, y in zip(tailles, ys):
+                ax.annotate(f"{y:.2f}", (x, y), xytext=(0, 9), textcoords="offset points", ha="center",
+                            color=TEXTE_2, fontsize=8)
+    if "rrf_symbole" in ref:
+        v = sum(sum(x) for x in ref["rrf_symbole"].values()) / sum(len(x) for x in ref["rrf_symbole"].values())
+        ax.axhline(v, color=TEXTE_2, linewidth=1, linestyle="-", zorder=1)
+        ax.annotate(f"RRF par symbole : {v:.2f}", (100, v), xytext=(0, 5), textcoords="offset points",
+                    color=TEXTE_2, fontsize=8)
+    ax.set_title("Rappel@5 selon la taille des fenêtres (chevauchement 25 %, 33 questions)",
+                 loc="left", color=TEXTE, fontsize=10.5)
+    ax.set_xlabel("taille de fenêtre (tokens Qwen3)", color=TEXTE_2, fontsize=9)
+    ax.set_ylabel("rappel@5", color=TEXTE_2, fontsize=9)
+    ax.set_xticks([100, 200, 300, 500])
+    ax.set_ylim(0, 1)
+    ax.set_xlim(60, 600)
+    ax.legend(frameon=False, fontsize=9, loc="lower left", labelcolor=TEXTE)
+    fig.tight_layout()
+    fig.savefig(DOSSIER / "rag_taille_fenetre.png")
+    plt.close(fig)
+    print("figures/rag_taille_fenetre.png")
+
+
 if __name__ == "__main__":
     DOSSIER.mkdir(exist_ok=True)
     figure_decodage()
     figure_lora()
+    figure_rappel_type()
+    figure_taille_fenetre()

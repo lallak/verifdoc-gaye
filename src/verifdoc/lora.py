@@ -10,6 +10,8 @@ Usage (CPU, environ 1 h sur la machine du README) :
      10 % de data/lora/train.jsonl réservés à la validation ; pertes -> resultats/lora_pertes.jsonl
   3. génération APRÈS adaptation                          -> resultats/format.jsonl (config smollm2-360m_lora)
   4. synthèse (paramètres comptés à la main et par peft, pertes, durées) -> resultats/lora.json
+Les sorties sont écrites au fil de l'eau : relancer le script reprend la génération là où elle s'est arrêtée
+(l'entraînement, lui, repart du début).
 Puis : python evaluer.py format resultats/format.jsonl --bib sortedcontainers
 
 L'adaptateur est enregistré dans sorties_lora/ (ignoré par git, jamais versionné).
@@ -58,20 +60,24 @@ def perte_moyenne(mod, donnees):
     return s / n
 
 
-def generer(mod, tok, exemples, config, max_new):
+def generer(mod, tok, exemples, config, max_new, fichier):
+    """Génère et AJOUTE chaque sortie à `fichier` au fil de l'eau ; saute les exemples déjà présents (reprise)."""
+    deja = {(l["id"], l["config"]) for l in lire_jsonl(fichier)} if Path(fichier).exists() else set()
     mod.eval()
-    lignes = []
-    for i, ex in enumerate(exemples):
-        prompt = tok.apply_chat_template(ex["messages"][:2], tokenize=False, add_generation_prompt=True)
-        ids = tok(prompt, return_tensors="pt", add_special_tokens=False).input_ids
-        debut = time.time()
-        with torch.no_grad():
-            sortie = mod.generate(ids, max_new_tokens=max_new, do_sample=False, pad_token_id=tok.eos_token_id)
-        texte = tok.decode(sortie[0, ids.shape[1]:], skip_special_tokens=True).strip()
-        lignes.append({"id": ex["id"], "config": config, "sortie": texte,
-                       "latence_s": round(time.time() - debut, 2)})
-        print(f"  {config} {i + 1}/{len(exemples)}", flush=True)
-    return lignes
+    with open(fichier, "a", encoding="utf-8") as h:
+        for i, ex in enumerate(exemples):
+            if (ex["id"], config) in deja:
+                continue
+            prompt = tok.apply_chat_template(ex["messages"][:2], tokenize=False, add_generation_prompt=True)
+            ids = tok(prompt, return_tensors="pt", add_special_tokens=False).input_ids
+            debut = time.time()
+            with torch.no_grad():
+                sortie = mod.generate(ids, max_new_tokens=max_new, do_sample=False, pad_token_id=tok.eos_token_id)
+            texte = tok.decode(sortie[0, ids.shape[1]:], skip_special_tokens=True).strip()
+            h.write(json.dumps({"id": ex["id"], "config": config, "sortie": texte,
+                                "latence_s": round(time.time() - debut, 2)}, ensure_ascii=False) + "\n")
+            h.flush()
+            print(f"  {config} {i + 1}/{len(exemples)}", flush=True)
 
 
 def main():
@@ -103,7 +109,7 @@ def main():
 
     # 1. avant adaptation
     print("Génération avant adaptation", flush=True)
-    avant = generer(mod, tok, test, "smollm2-360m_base", a.max_new)
+    generer(mod, tok, test, "smollm2-360m_base", a.max_new, R / "format.jsonl")
     t_avant = time.time() - t0
 
     # 2. LoRA : paramètres entraînables, à la main puis par peft
@@ -130,6 +136,8 @@ def main():
     pas = 0
     v = perte_moyenne(mod, val)
     pertes.append({"pas": 0, "epoque": 0.0, "perte_validation": v})
+    f_pertes = open(R / "lora_pertes.jsonl", "w", encoding="utf-8")  # écrit à chaque pas
+    f_pertes.write(json.dumps(pertes[0]) + "\n")
     print(f"pas 0  validation {v:.4f}", flush=True)
     mod.train()
     t_train = time.time()
@@ -151,20 +159,17 @@ def main():
             if pas % a.eval_tous == 0 or i + a.accumulation >= len(train):
                 ligne["perte_validation"] = perte_moyenne(mod, val)
             pertes.append(ligne)
+            f_pertes.write(json.dumps(ligne) + "\n")
+            f_pertes.flush()
             print(f"pas {pas}/{pas_total}  entraînement {somme:.4f}" +
                   (f"  validation {ligne['perte_validation']:.4f}" if "perte_validation" in ligne else ""), flush=True)
     duree_train = time.time() - t_train
-    with open(R / "lora_pertes.jsonl", "w", encoding="utf-8") as h:
-        for l in pertes:
-            h.write(json.dumps(l) + "\n")
+    f_pertes.close()
     mod.save_pretrained(Path("sorties_lora") / ("essai" if a.limite else "smollm2-360m-verifdoc"))
 
     # 3. après adaptation
     print("Génération après adaptation", flush=True)
-    apres = generer(mod, tok, test, "smollm2-360m_lora", a.max_new)
-    with open(R / "format.jsonl", "w", encoding="utf-8") as h:
-        for l in avant + apres:
-            h.write(json.dumps(l, ensure_ascii=False) + "\n")
+    generer(mod, tok, test, "smollm2-360m_lora", a.max_new, R / "format.jsonl")
 
     # 4. synthèse
     synthese = {
