@@ -155,7 +155,17 @@ qu'une hypothèse confirmée.
 ## 2026-12-12 · Lalla GAYE · Hypothèse : effet du RAG sur la génération
 - **Hypothèse (écrite avant la mesure)** : l'effet principal du RAG sera d'augmenter les refus justes et de réduire les symboles inventés. Sans RAG, qwen3:1.7b inventera une réponse à la plupart des questions `inexistant` (refus justes < 30 %) ; avec RAG et une consigne de refus, il refusera plus souvent (> 60 %) et citera des symboles qui existent. Contrepartie attendue : quelques faux refus en plus sur des questions légitimes, quand la recherche ne ramène pas le bon passage.
 - **Expérience** : `src/verifdoc/generation.py`, configurations `sans_rag` et deux configurations RAG (5 passages), `python evaluer.py generation data/questions.jsonl resultats/generation.jsonl --bib sortedcontainers`.
-- **Résultat** : (après la mesure)
+- **Résultat** (qwen3:1.7b, température 0, 40 questions dont 7 `inexistant`) :
+
+  | config | citations valides | symboles existants (nb) | refus justes | faux refus | latence méd. / p95 |
+  |---|---|---|---|---|---|
+  | sans_rag | 0,000 | 1,000 (3) | 1,000 (7/7) | 0,727 (24/33) | 2,8 / 6,4 s |
+  | rag_bm25_symbole | 0,397 | 0,950 (40) | 0,714 (5/7) | 0,303 (10/33) | 12,7 / 16,1 s |
+  | rag_rrf_symbole | 0,337 | 0,949 (39) | 0,857 (6/7) | 0,212 (7/33) | 10,8 / 14,5 s |
+
+  Symboles inventés : `SortedList.top` (Q19, les deux RAG), `SortedList.remove_range` (Q38, BM25), `SortedList.take` (Q09, RRF). Exactitude : pas encore jugée.
+- **Interprétation** : hypothèse **réfutée dans son sens**. Je pensais que le modèle seul inventerait. En réalité, avec la consigne de refus, il refuse presque tout : 24 questions légitimes sur 33 reçoivent « cette fonction n'existe pas », sans aucune explication. Son 100 % de refus justes et son 100 % de symboles existants ne valent rien : il ne cite que 3 symboles en tout. Le RAG ne sert donc pas à faire refuser le modèle, il sert à le faire **répondre** : les faux refus passent de 0,727 à 0,212 avec RRF. La contrepartie est inverse de mon hypothèse : le RAG fait apparaître des symboles inventés (3 cas) qui n'existaient pas sans lui, parce que le modèle ose enfin nommer des méthodes, et il manque 1 ou 2 refus (Q12, Q29 en BM25 ; Q13 en RRF, où le modèle explique que `SortedSet.sort()` « n'est pas nécessaire » au lieu de dire qu'elle n'existe pas). RRF bat BM25 sur les refus justes et les faux refus, ce qui suit son meilleur rappel@5 (0,909 contre 0,697). Une partie des faux refus RAG sont mixtes : sur Q02, le modèle donne la bonne réponse puis ajoute la phrase de refus, comme s'il la plaquait par réflexe. Les citations valides restent faibles (0,34 à 0,40) : le modèle cite souvent un passage voisin plutôt que celui qui contient la preuve. Le RAG coûte environ 8 s de latence médiane, surtout pour lire les 5 passages (environ 1 000 tokens de prompt).
+- **Décision** : RRF par symbole pour la suite (agent, lot 5). La phrase de refus imposée par la consigne est trop facile à déclencher pour un modèle de 1,7 milliard de paramètres : il faudrait la réserver au cas où la recherche ne ramène aucun passage du symbole demandé (décision prise par le code, pas par le modèle).
 
 ## 2026-12-12 · Lalla GAYE · Hypothèse : taille des fenêtres et rappel@5
 - **Hypothèse (écrite avant la mesure)** : avec des fenêtres de 100, 200, 300 puis 500 tokens, le rappel@5 montera puis plafonnera vers 300. Avec de petites fenêtres, la preuve est coupée et le symbole majoritaire est souvent faux. Au-delà de 300 tokens environ, une fenêtre contient déjà une docstring entière (passage médian : 121 tokens Qwen3) : le rappel ne gagne plus rien, alors que le prompt à 5 passages grossit (il dépasse 4 096 tokens dans le pire cas).
