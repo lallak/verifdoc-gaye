@@ -1,0 +1,22 @@
+{
+ "tid": "T06",
+ "config": "llm_seul",
+ "essai": 3,
+ "code": "from sortedcontainers import SortedList\n\ndef plus_proche(valeurs, x):\n    if not valeurs:\n        return None\n    \n    sorted_list = SortedList(valeurs)\n    closest = None\n    min_distance = float('inf')\n    \n    for value in sorted_list:\n        distance = abs(value - x)\n        if distance < min_distance:\n            closest = value\n            min_distance = distance\n        elif distance == min_distance:\n            if value < closest:\n                closest = value\n    \n    return closest\n",
+ "reussi": true,
+ "etapes": 1,
+ "latence_s": 6.15,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction plus_proche(valeurs, x) qui renvoie la valeur de la liste la plus proche de x. En cas d'égalité de distance, renvoyer la plus petite des deux. Renvoyer None si la liste est vide.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef plus_proche(valeurs, x):\n    if not valeurs:\n        return None\n    \n    sorted_list = SortedList(valeurs)\n    closest = None\n    min_distance = float('inf')\n    \n    for value in sorted_list:\n        distance = abs(value - x)\n        if distance < min_distance:\n            closest = value\n            min_distance = distance\n        elif distance == min_distance:\n            if value < closest:\n                closest = value\n    \n    return closest\n```"
+  }
+ ]
+}

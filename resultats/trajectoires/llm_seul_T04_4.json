@@ -1,0 +1,22 @@
+{
+ "tid": "T04",
+ "config": "llm_seul",
+ "essai": 4,
+ "code": "from sortedcontainers import SortedDict\n\ndef plus_petite_cle(d):\n    if not d:\n        return None\n    return min(d.items(), key=lambda x: x[0])\n",
+ "reussi": true,
+ "etapes": 1,
+ "latence_s": 3.49,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction plus_petite_cle(d) qui reçoit un dictionnaire Python et renvoie le couple (clé, valeur) de la plus petite clé, ou None si le dictionnaire est vide.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedDict\n\ndef plus_petite_cle(d):\n    if not d:\n        return None\n    return min(d.items(), key=lambda x: x[0])\n```"
+  }
+ ]
+}

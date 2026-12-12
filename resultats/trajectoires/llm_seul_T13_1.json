@@ -1,0 +1,22 @@
+{
+ "tid": "T13",
+ "config": "llm_seul",
+ "essai": 1,
+ "code": "from sortedcontainers import SortedList\n\ndef compter_inversions(valeurs):\n    sl = SortedList()\n    inv_count = 0\n    for i in range(len(valeurs) - 1, -1, -1):\n        # Chercher le premier élément inférieur ou égal à valeurs[i] dans la liste\n        # Si il existe, il est à droite de valeurs[i], donc on compte l'inversion\n        # Sinon, on ne compte pas\n        while sl and sl[-1] < valeurs[i]:\n            inv_count += 1\n            sl.pop()\n        sl.add(valeurs[i])\n    return inv_count\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 6.74,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction compter_inversions(valeurs) qui renvoie le nombre de couples d'indices (i, j) avec i < j et valeurs[i] > valeurs[j], en temps meilleur que quadratique.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef compter_inversions(valeurs):\n    sl = SortedList()\n    inv_count = 0\n    for i in range(len(valeurs) - 1, -1, -1):\n        # Chercher le premier élément inférieur ou égal à valeurs[i] dans la liste\n        # Si il existe, il est à droite de valeurs[i], donc on compte l'inversion\n        # Sinon, on ne compte pas\n        while sl and sl[-1] < valeurs[i]:\n            inv_count += 1\n            sl.pop()\n        sl.add(valeurs[i])\n    return inv_count\n```"
+  }
+ ]
+}

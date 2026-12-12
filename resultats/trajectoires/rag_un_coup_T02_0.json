@@ -1,0 +1,22 @@
+{
+ "tid": "T02",
+ "config": "rag_un_coup",
+ "essai": 0,
+ "code": "from sortedcontainers import SortedList\n\ndef compter(valeurs, x):\n    # Créer une SortedList à partir de la liste valeurs\n    sl = SortedList(valeurs)\n    # Compter le nombre d'occurrences de x dans la liste\n    return sl.count(x)\n",
+ "reussi": true,
+ "etapes": 1,
+ "latence_s": 10.01,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nExtraits de la documentation :\n\n[sortedcontainers.SortedList.count#0]\nSortedList.count(self, value)\nReturn number of occurrences of `value` in the sorted list.\n\nRuntime complexity: `O(log(n))` -- approximate.\n\n>>> sl = SortedList([1, 2, 2, 3, 3, 3, 4, 4, 4, 4])\n>>> sl.count(3)\n3\n\n:param value: value to count in sorted list\n:return: count\n\n[sortedcontainers.SortedKeyList.count#0]\nSortedKeyList.count(self, value)\nReturn number of occurrences of `value` in the sorted-key list.\n\nRuntime complexity: `O(log(n))` -- approximate.\n\n>>> from operator import neg\n>>> skl = SortedKeyList([4, 4, 4, 4, 3, 3, 3, 2, 2, 1], key=neg)\n>>> skl.count(2)\n2\n\n:param value: value to count in sorted-key list\n:return: count\n\n[sortedcontainers.SortedSet.count#0]\nSortedSet.count(self, value)\nReturn number of occurrences of `value` in the sorted set.\n\nRuntime complexity: `O(1)`\n\n>>> ss = SortedSet([1, 2, 3, 4, 5])\n>>> ss.count(3)\n1\n\n:param value: value to count in sorted set\n:return: count\n\n[sortedcontainers.SortedList.islice#0]\nSortedList.islice(self, start=None, stop=None, reverse=False)\nReturn an iterator that slices sorted list from `start` to `stop`.\n\nThe `start` and `stop` index are treated inclusive and exclusive,\nrespectively.\n\nBoth `start` and `stop` default to `None` which is automatically\ninclusive of the beginning and end of the sorted list.\n\nWhen `reverse` is `True` the values are yielded from the iterator in\nreverse order; `reverse` defaults to `False`.\n\n>>> sl = SortedList('abcdefghij')\n>>> it = sl.islice(2, 6)\n>>> list(it)\n['c', 'd', 'e', 'f']\n\n:param int start: start index (inclusive)\n:param int stop: stop index (exclusive)\n:param bool reverse: yield values in reverse order\n:return: iterator\n\n[sortedcontainers.SortedList.irange#0]\nSortedList.irange(self, minimum=None, maximum=None, inclusive=(True, True), reverse=False)\nCreate an iterator of values between `minimum` and `maximum`.\n\nBoth `minimum` and `maximum` default to `None` which is automatically\ninclusive of the beginning and end of the sorted list.\n\nThe argument `inclusive` is a pair of booleans that indicates whether\nthe minimum and maximum ought to be included in the range,\nrespectively. The default is ``(True, True)`` such that the range is\ninclusive of both minimum and maximum.\n\nWhen `reverse` is `True` the values are yielded from the iterator in\nreverse order; `reverse` defaults to `False`.\n\n>>> sl = SortedList('abcdefghij')\n>>> it = sl.irange('c', 'f')\n>>> list(it)\n['c', 'd', 'e', 'f']\n\n:param minimum: minimum value to start iterating\n:param maximum: maximum value to stop iterating\n:param inclusive: pair of booleans\n:param bool reverse: yield values in reverse order\n:return: iterator\n\nÉcrire une fonction compter(valeurs, x) qui renvoie le nombre d'occurrences de x dans la liste valeurs, en utilisant une SortedList.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef compter(valeurs, x):\n    # Créer une SortedList à partir de la liste valeurs\n    sl = SortedList(valeurs)\n    # Compter le nombre d'occurrences de x dans la liste\n    return sl.count(x)\n```"
+  }
+ ]
+}

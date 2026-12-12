@@ -1,0 +1,22 @@
+{
+ "tid": "T05",
+ "config": "llm_seul",
+ "essai": 4,
+ "code": "from sortedcontainers import SortedList\n\ndef sans_doublons_trie(valeurs):\n    sorted_list = SortedList(valeurs)\n    return list(sorted_list)\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 3.58,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction sans_doublons_trie(valeurs) qui renvoie la liste des valeurs distinctes, triées dans l'ordre croissant.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef sans_doublons_trie(valeurs):\n    sorted_list = SortedList(valeurs)\n    return list(sorted_list)\n```"
+  }
+ ]
+}

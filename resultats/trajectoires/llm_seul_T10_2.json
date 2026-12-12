@@ -1,0 +1,22 @@
+{
+ "tid": "T10",
+ "config": "llm_seul",
+ "essai": 2,
+ "code": "from sortedcontainers import SortedList\n\ndef entre_exclu(valeurs, a, b):\n    sl = SortedList(valeurs)\n    return sl[(a < sl[0]) : (b > sl[-1])]\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 3.85,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction entre_exclu(valeurs, a, b) qui renvoie, triées dans l'ordre croissant, les valeurs v telles que a < v < b (bornes exclues).\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef entre_exclu(valeurs, a, b):\n    sl = SortedList(valeurs)\n    return sl[(a < sl[0]) : (b > sl[-1])]\n```"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "tid": "T09",
+ "config": "rag_un_coup",
+ "essai": 0,
+ "code": "from sortedcontainers import SortedList\n\ndef retirer_tous(valeurs, x):\n    sl = SortedList(valeurs)\n    sl.remove(x)\n    return list(sl)\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 8.87,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nExtraits de la documentation :\n\n[sortedcontainers.SortedList.clear#0]\nSortedList.clear(self)\nRemove all values from sorted list.\n\nRuntime complexity: `O(n)`\n\n[sortedcontainers.SortedList.islice#0]\nSortedList.islice(self, start=None, stop=None, reverse=False)\nReturn an iterator that slices sorted list from `start` to `stop`.\n\nThe `start` and `stop` index are treated inclusive and exclusive,\nrespectively.\n\nBoth `start` and `stop` default to `None` which is automatically\ninclusive of the beginning and end of the sorted list.\n\nWhen `reverse` is `True` the values are yielded from the iterator in\nreverse order; `reverse` defaults to `False`.\n\n>>> sl = SortedList('abcdefghij')\n>>> it = sl.islice(2, 6)\n>>> list(it)\n['c', 'd', 'e', 'f']\n\n:param int start: start index (inclusive)\n:param int stop: stop index (exclusive)\n:param bool reverse: yield values in reverse order\n:return: iterator\n\n[sortedcontainers.SortedList.insert#0]\nSortedList.insert(self, index, value)\nRaise not-implemented error.\n\n:raises NotImplementedError: use ``sl.add(value)`` instead\n\n[sortedcontainers.SortedList.irange#0]\nSortedList.irange(self, minimum=None, maximum=None, inclusive=(True, True), reverse=False)\nCreate an iterator of values between `minimum` and `maximum`.\n\nBoth `minimum` and `maximum` default to `None` which is automatically\ninclusive of the beginning and end of the sorted list.\n\nThe argument `inclusive` is a pair of booleans that indicates whether\nthe minimum and maximum ought to be included in the range,\nrespectively. The default is ``(True, True)`` such that the range is\ninclusive of both minimum and maximum.\n\nWhen `reverse` is `True` the values are yielded from the iterator in\nreverse order; `reverse` defaults to `False`.\n\n>>> sl = SortedList('abcdefghij')\n>>> it = sl.irange('c', 'f')\n>>> list(it)\n['c', 'd', 'e', 'f']\n\n:param minimum: minimum value to start iterating\n:param maximum: maximum value to stop iterating\n:param inclusive: pair of booleans\n:param bool reverse: yield values in reverse order\n:return: iterator\n\n[sortedcontainers.SortedList.remove#0]\nSortedList.remove(self, value)\nRemove `value` from sorted list; `value` must be a member.\n\nIf `value` is not a member, raise ValueError.\n\nRuntime complexity: `O(log(n))` -- approximate.\n\n>>> sl = SortedList([1, 2, 3, 4, 5])\n>>> sl.remove(5)\n>>> sl == [1, 2, 3, 4]\nTrue\n>>> sl.remove(0)\nTraceback (most recent call last):\n  ...\nValueError: 0 not in list\n\n:param value: `value` to remove from sorted list\n:raises ValueError: if `value` is not in sorted list\n\nÉcrire une fonction retirer_tous(valeurs, x) qui renvoie la liste triée des valeurs après suppression de toutes les occurrences de x. Si x est absent, renvoyer simplement la liste triée.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef retirer_tous(valeurs, x):\n    sl = SortedList(valeurs)\n    sl.remove(x)\n    return list(sl)\n```"
+  }
+ ]
+}

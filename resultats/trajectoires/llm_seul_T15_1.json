@@ -1,0 +1,22 @@
+{
+ "tid": "T15",
+ "config": "llm_seul",
+ "essai": 1,
+ "code": "from sortedcontainers import SortedList\n\ndef classement(operations, k):\n    # Initialisation du tableau des joueurs\n    joueurs = SortedList()\n    \n    for op in operations:\n        if op[0] == 'ajout':\n            nom = op[1]\n            score = op[2]\n            # Vérification si le nom existe déjà\n            if nom in joueurs:\n                # Mettre à jour le score\n                index = joueurs.index(nom)\n                joueurs[index] = score\n            else:\n                joueurs.add((nom, score))\n        elif op[0] == 'retrait':\n            nom = op[1]\n            if nom in joueurs:\n                joueurs.remove(nom)\n    \n    # Sélectionner les k meilleurs joueurs par score décroissant, puis nom croissant\n    meilleurs = sorted(joueurs, key=lambda x: (-x[1], x[0]))\n    \n    return [j[0] for j in meilleurs[:k]]\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 9.4,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction classement(operations, k) qui traite une liste d'opérations ('ajout', nom, score) ou ('retrait', nom) et renvoie les noms des k meilleurs joueurs à la fin, par score décroissant puis par nom croissant en cas d'égalité. Un nouvel ajout pour un nom déjà présent remplace son score ; un retrait d'un nom absent est ignoré.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef classement(operations, k):\n    # Initialisation du tableau des joueurs\n    joueurs = SortedList()\n    \n    for op in operations:\n        if op[0] == 'ajout':\n            nom = op[1]\n            score = op[2]\n            # Vérification si le nom existe déjà\n            if nom in joueurs:\n                # Mettre à jour le score\n                index = joueurs.index(nom)\n                joueurs[index] = score\n            else:\n                joueurs.add((nom, score))\n        elif op[0] == 'retrait':\n            nom = op[1]\n            if nom in joueurs:\n                joueurs.remove(nom)\n    \n    # Sélectionner les k meilleurs joueurs par score décroissant, puis nom croissant\n    meilleurs = sorted(joueurs, key=lambda x: (-x[1], x[0]))\n    \n    return [j[0] for j in meilleurs[:k]]\n```"
+  }
+ ]
+}

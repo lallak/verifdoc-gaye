@@ -1,0 +1,22 @@
+{
+ "tid": "T08",
+ "config": "rag_un_coup",
+ "essai": 1,
+ "code": "from sortedcontainers import SortedList\n\ndef k_plus_grands(valeurs, k):\n    if k <= 0:\n        return []\n    if not valeurs:\n        return []\n    \n    sl = SortedList(valeurs)\n    # Si k est plus grand que la taille de la liste, retourner toutes les valeurs\n    if k > len(sl):\n        return list(sl)\n    \n    # Si k est nul, retourner une liste vide\n    if k == 0:\n        return []\n    \n    # Si k est inférieur ou égal à la taille de la liste, retourner les k plus grandes valeurs\n    return list(sl[-k:])\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 8.91,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nExtraits de la documentation :\n\n[sortedcontainers.SortedList.update#0]\nSortedList.update(self, iterable)\nUpdate sorted list by adding all values from `iterable`.\n\nRuntime complexity: `O(k*log(n))` -- approximate.\n\n>>> sl = SortedList()\n>>> sl.update([3, 1, 2])\n>>> sl\nSortedList([1, 2, 3])\n\n:param iterable: iterable of values to add\n\n[sortedcontainers.SortedKeyList.update#0]\nSortedKeyList.update(self, iterable)\nUpdate sorted-key list by adding all values from `iterable`.\n\nRuntime complexity: `O(k*log(n))` -- approximate.\n\n>>> from operator import neg\n>>> skl = SortedKeyList(key=neg)\n>>> skl.update([3, 1, 2])\n>>> skl\nSortedKeyList([3, 2, 1], key=<built-in function neg>)\n\n:param iterable: iterable of values to add\n\n[sortedcontainers.SortedKeyList.discard#0]\nSortedKeyList.discard(self, value)\nRemove `value` from sorted-key list if it is a member.\n\nIf `value` is not a member, do nothing.\n\nRuntime complexity: `O(log(n))` -- approximate.\n\n>>> from operator import neg\n>>> skl = SortedKeyList([5, 4, 3, 2, 1], key=neg)\n>>> skl.discard(1)\n>>> skl.discard(0)\n>>> skl == [5, 4, 3, 2]\nTrue\n\n:param value: `value` to discard from sorted-key list\n\n[sortedcontainers.SortedKeyList.remove#0]\nSortedKeyList.remove(self, value)\nRemove `value` from sorted-key list; `value` must be a member.\n\nIf `value` is not a member, raise ValueError.\n\nRuntime complexity: `O(log(n))` -- approximate.\n\n>>> from operator import neg\n>>> skl = SortedKeyList([1, 2, 3, 4, 5], key=neg)\n>>> skl.remove(5)\n>>> skl == [4, 3, 2, 1]\nTrue\n>>> skl.remove(0)\nTraceback (most recent call last):\n  ...\nValueError: 0 not in list\n\n:param value: `value` to remove from sorted-key list\n:raises ValueError: if `value` is not in sorted-key list\n\n[sortedcontainers.SortedList.irange#0]\nSortedList.irange(self, minimum=None, maximum=None, inclusive=(True, True), reverse=False)\nCreate an iterator of values between `minimum` and `maximum`.\n\nBoth `minimum` and `maximum` default to `None` which is automatically\ninclusive of the beginning and end of the sorted list.\n\nThe argument `inclusive` is a pair of booleans that indicates whether\nthe minimum and maximum ought to be included in the range,\nrespectively. The default is ``(True, True)`` such that the range is\ninclusive of both minimum and maximum.\n\nWhen `reverse` is `True` the values are yielded from the iterator in\nreverse order; `reverse` defaults to `False`.\n\n>>> sl = SortedList('abcdefghij')\n>>> it = sl.irange('c', 'f')\n>>> list(it)\n['c', 'd', 'e', 'f']\n\n:param minimum: minimum value to start iterating\n:param maximum: maximum value to stop iterating\n:param inclusive: pair of booleans\n:param bool reverse: yield values in reverse order\n:return: iterator\n\nÉcrire une fonction k_plus_grands(valeurs, k) qui renvoie les k plus grandes valeurs dans l'ordre décroissant. Si k dépasse la taille de la liste, renvoyer toutes les valeurs ; si k <= 0, renvoyer une liste vide.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef k_plus_grands(valeurs, k):\n    if k <= 0:\n        return []\n    if not valeurs:\n        return []\n    \n    sl = SortedList(valeurs)\n    # Si k est plus grand que la taille de la liste, retourner toutes les valeurs\n    if k > len(sl):\n        return list(sl)\n    \n    # Si k est nul, retourner une liste vide\n    if k == 0:\n        return []\n    \n    # Si k est inférieur ou égal à la taille de la liste, retourner les k plus grandes valeurs\n    return list(sl[-k:])\n```"
+  }
+ ]
+}

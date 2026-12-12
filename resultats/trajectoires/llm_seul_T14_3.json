@@ -1,0 +1,22 @@
+{
+ "tid": "T14",
+ "config": "llm_seul",
+ "essai": 3,
+ "code": "from sortedcontainers import SortedDict\n\ndef valeur_a_l_instant(mesures, t):\n    # Vérifier que mesures est un dictionnaire\n    if not isinstance(mesures, SortedDict):\n        raise ValueError(\"mesures doit être un objet SortedDict\")\n    \n    # Rechercher la dernière mesure inférieure ou égale à t\n    # On utilise la méthode bisect_left pour trouver la position de t\n    # et on récupère la valeur à l'index correspondant\n    # Si la position est >= len(mesures), alors pas de mesure avant t\n    # Sinon on retourne la valeur à l'instant de position\n    # On utilise la méthode bisect_left\n    import bisect\n    index = bisect.bisect_left(mesures.keys(), t)\n    \n    if index < len(mesures):\n        return mesures[index]\n    else:\n        return None\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 8.83,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction valeur_a_l_instant(mesures, t) qui reçoit un dictionnaire {horodatage: valeur} de mesures d'un capteur et renvoie la valeur de la dernière mesure prise à l'instant t ou avant. Renvoyer None s'il n'existe aucune mesure à l'instant t ou avant.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedDict\n\ndef valeur_a_l_instant(mesures, t):\n    # Vérifier que mesures est un dictionnaire\n    if not isinstance(mesures, SortedDict):\n        raise ValueError(\"mesures doit être un objet SortedDict\")\n    \n    # Rechercher la dernière mesure inférieure ou égale à t\n    # On utilise la méthode bisect_left pour trouver la position de t\n    # et on récupère la valeur à l'index correspondant\n    # Si la position est >= len(mesures), alors pas de mesure avant t\n    # Sinon on retourne la valeur à l'instant de position\n    # On utilise la méthode bisect_left\n    import bisect\n    index = bisect.bisect_left(mesures.keys(), t)\n    \n    if index < len(mesures):\n        return mesures[index]\n    else:\n        return None\n```"
+  }
+ ]
+}

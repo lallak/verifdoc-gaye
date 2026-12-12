@@ -1,0 +1,22 @@
+{
+ "tid": "T14",
+ "config": "llm_seul",
+ "essai": 0,
+ "code": "from sortedcontainers import SortedDict\n\ndef valeur_a_l_instant(mesures, t):\n    # Vérifier si le dictionnaire est une SortedDict\n    if not isinstance(mesures, SortedDict):\n        # Si ce n'est pas une SortedDict, on le convertit en tel\n        mesures = SortedDict(mesures)\n    \n    # Chercher la clé correspondant à l'instant t\n    try:\n        key = next(k for k in mesures.keys() if k <= t)\n        return mesures[key]\n    except StopIteration:\n        return None\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 7.12,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction valeur_a_l_instant(mesures, t) qui reçoit un dictionnaire {horodatage: valeur} de mesures d'un capteur et renvoie la valeur de la dernière mesure prise à l'instant t ou avant. Renvoyer None s'il n'existe aucune mesure à l'instant t ou avant.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedDict\n\ndef valeur_a_l_instant(mesures, t):\n    # Vérifier si le dictionnaire est une SortedDict\n    if not isinstance(mesures, SortedDict):\n        # Si ce n'est pas une SortedDict, on le convertit en tel\n        mesures = SortedDict(mesures)\n    \n    # Chercher la clé correspondant à l'instant t\n    try:\n        key = next(k for k in mesures.keys() if k <= t)\n        return mesures[key]\n    except StopIteration:\n        return None\n```"
+  }
+ ]
+}

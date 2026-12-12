@@ -1,0 +1,22 @@
+{
+ "tid": "T13",
+ "config": "llm_seul",
+ "essai": 0,
+ "code": "from sortedcontainers import SortedList\n\ndef compter_inversions(valeurs):\n    # Utiliser SortedList pour une opération de recherche et de insertion en O(log n)\n    sl = SortedList()\n    inversion_count = 0\n\n    for i in range(len(valeurs) - 1, -1, -1):\n        # Chercher le premier élément plus petit ou égal à valeurs[i] dans le SortedList\n        # Ce sera le premier élément à droite de valeurs[i]\n        # Tous les éléments à gauche de ce élément seront plus grands que valeurs[i]\n        # Donc, ils forment une inversion\n        inversion_count += sl.size\n        sl.add(valeurs[i])\n\n    return inversion_count\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 7.9,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction compter_inversions(valeurs) qui renvoie le nombre de couples d'indices (i, j) avec i < j et valeurs[i] > valeurs[j], en temps meilleur que quadratique.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef compter_inversions(valeurs):\n    # Utiliser SortedList pour une opération de recherche et de insertion en O(log n)\n    sl = SortedList()\n    inversion_count = 0\n\n    for i in range(len(valeurs) - 1, -1, -1):\n        # Chercher le premier élément plus petit ou égal à valeurs[i] dans le SortedList\n        # Ce sera le premier élément à droite de valeurs[i]\n        # Tous les éléments à gauche de ce élément seront plus grands que valeurs[i]\n        # Donc, ils forment une inversion\n        inversion_count += sl.size\n        sl.add(valeurs[i])\n\n    return inversion_count\n```"
+  }
+ ]
+}

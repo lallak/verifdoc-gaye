@@ -1,0 +1,22 @@
+{
+ "tid": "T14",
+ "config": "llm_seul",
+ "essai": 4,
+ "code": "from sortedcontainers import SortedDict\n\ndef valeur_a_l_instant(mesures, t):\n    # Vérifier que mesures est un dictionnaire\n    if not isinstance(mesures, SortedDict):\n        raise ValueError(\"mesures doit être un objet SortedDict\")\n    \n    # Recherche de la dernière mesure à l'instant t ou avant\n    # On commence par chercher dans les mesures à l'instant t\n    # Si il y a une mesure à l'instant t, on la prend\n    # Sinon, on cherche dans les mesures avant t\n    # On utilise la méthode bisect_left pour trouver l'index de t\n    # puis on prend la valeur à l'index -1 si elle existe\n    # Si il n'y a pas de mesure avant t, on retourne None\n    \n    # On utilise la méthode bisect_left pour trouver l'index de t\n    import bisect\n    index = bisect.bisect_right(mesures.keys(), t)\n    \n    if index > 0:\n        return mesures[mesures.keys()[index - 1]]\n    else:\n        return None\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 10.4,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction valeur_a_l_instant(mesures, t) qui reçoit un dictionnaire {horodatage: valeur} de mesures d'un capteur et renvoie la valeur de la dernière mesure prise à l'instant t ou avant. Renvoyer None s'il n'existe aucune mesure à l'instant t ou avant.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedDict\n\ndef valeur_a_l_instant(mesures, t):\n    # Vérifier que mesures est un dictionnaire\n    if not isinstance(mesures, SortedDict):\n        raise ValueError(\"mesures doit être un objet SortedDict\")\n    \n    # Recherche de la dernière mesure à l'instant t ou avant\n    # On commence par chercher dans les mesures à l'instant t\n    # Si il y a une mesure à l'instant t, on la prend\n    # Sinon, on cherche dans les mesures avant t\n    # On utilise la méthode bisect_left pour trouver l'index de t\n    # puis on prend la valeur à l'index -1 si elle existe\n    # Si il n'y a pas de mesure avant t, on retourne None\n    \n    # On utilise la méthode bisect_left pour trouver l'index de t\n    import bisect\n    index = bisect.bisect_right(mesures.keys(), t)\n    \n    if index > 0:\n        return mesures[mesures.keys()[index - 1]]\n    else:\n        return None\n```"
+  }
+ ]
+}

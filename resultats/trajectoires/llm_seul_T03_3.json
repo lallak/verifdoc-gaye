@@ -1,0 +1,22 @@
+{
+ "tid": "T03",
+ "config": "llm_seul",
+ "essai": 3,
+ "code": "from sortedcontainers import SortedList\n\ndef entre(valeurs, a, b):\n    sorted_list = SortedList(valeurs)\n    return sorted_list[(sorted_list >= a) & (sorted_list <= b)]\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 4.0,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction entre(valeurs, a, b) qui renvoie, triées dans l'ordre croissant, toutes les valeurs v de la liste telles que a <= v <= b (bornes incluses).\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef entre(valeurs, a, b):\n    sorted_list = SortedList(valeurs)\n    return sorted_list[(sorted_list >= a) & (sorted_list <= b)]\n```"
+  }
+ ]
+}

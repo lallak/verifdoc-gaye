@@ -1,0 +1,22 @@
+{
+ "tid": "T11",
+ "config": "llm_seul",
+ "essai": 3,
+ "code": "from sortedcontainers import SortedList\n\ndef mediane_glissante(valeurs, k):\n    if k <= 0 or k > len(valeurs):\n        return []\n    \n    result = []\n    sorted_list = SortedList()\n    \n    # Initialiser la première fenêtre\n    for i in range(k):\n        sorted_list.add(valeurs[i])\n    \n    # Calculer la médiane de la première fenêtre\n    if k % 2 == 1:\n        result.append(sorted_list[k // 2])\n    else:\n        result.append(sorted_list[k // 2 - 1] + sorted_list[k // 2] / 2)\n    \n    # Déplacer la fenêtre\n    for i in range(k, len(valeurs)):\n        sorted_list.remove(valeurs[i - k])\n        sorted_list.add(valeurs[i])\n        # Calculer la médiane\n        if k % 2 == 1:\n            result.append(sorted_list[k // 2])\n        else:\n            result.append(sorted_list[k // 2 - 1] + sorted_list[k // 2] / 2)\n    \n    return result\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 10.84,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction mediane_glissante(valeurs, k) qui renvoie la liste des médianes de chaque fenêtre de k valeurs consécutives. Pour k pair, la médiane est la moyenne des deux valeurs centrales. Si k <= 0 ou k > len(valeurs), renvoyer une liste vide. Viser une complexité meilleure que de retrier chaque fenêtre.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef mediane_glissante(valeurs, k):\n    if k <= 0 or k > len(valeurs):\n        return []\n    \n    result = []\n    sorted_list = SortedList()\n    \n    # Initialiser la première fenêtre\n    for i in range(k):\n        sorted_list.add(valeurs[i])\n    \n    # Calculer la médiane de la première fenêtre\n    if k % 2 == 1:\n        result.append(sorted_list[k // 2])\n    else:\n        result.append(sorted_list[k // 2 - 1] + sorted_list[k // 2] / 2)\n    \n    # Déplacer la fenêtre\n    for i in range(k, len(valeurs)):\n        sorted_list.remove(valeurs[i - k])\n        sorted_list.add(valeurs[i])\n        # Calculer la médiane\n        if k % 2 == 1:\n            result.append(sorted_list[k // 2])\n        else:\n            result.append(sorted_list[k // 2 - 1] + sorted_list[k // 2] / 2)\n    \n    return result\n```"
+  }
+ ]
+}

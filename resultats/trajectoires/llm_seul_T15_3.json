@@ -1,0 +1,22 @@
+{
+ "tid": "T15",
+ "config": "llm_seul",
+ "essai": 3,
+ "code": "from sortedcontainers import SortedList\n\ndef classement(operations, k):\n    # Initialisation du tableau de scores\n    scores = {}\n    # Initialisation du tableau de noms\n    names = set()\n\n    for op in operations:\n        if op[0] == 'ajout':\n            name = op[1]\n            score = op[2]\n            if name in names:\n                # Remplacement du score\n                scores[name] = score\n            else:\n                scores[name] = score\n                names.add(name)\n        elif op[0] == 'retrait':\n            name = op[1]\n            if name in names:\n                del scores[name]\n\n    # Création d'une liste des joueurs triés par score décroissant, puis par nom croissant\n    sorted_players = SortedList(\n        [(score, name) for name, score in scores.items()],\n        key=lambda x: (-x[0], x[1])\n    )\n\n    # Renvoi des noms des k meilleurs joueurs\n    return [player[1] for player in sorted_players[:k]]\n",
+ "reussi": true,
+ "etapes": 1,
+ "latence_s": 10.43,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction classement(operations, k) qui traite une liste d'opérations ('ajout', nom, score) ou ('retrait', nom) et renvoie les noms des k meilleurs joueurs à la fin, par score décroissant puis par nom croissant en cas d'égalité. Un nouvel ajout pour un nom déjà présent remplace son score ; un retrait d'un nom absent est ignoré.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef classement(operations, k):\n    # Initialisation du tableau de scores\n    scores = {}\n    # Initialisation du tableau de noms\n    names = set()\n\n    for op in operations:\n        if op[0] == 'ajout':\n            name = op[1]\n            score = op[2]\n            if name in names:\n                # Remplacement du score\n                scores[name] = score\n            else:\n                scores[name] = score\n                names.add(name)\n        elif op[0] == 'retrait':\n            name = op[1]\n            if name in names:\n                del scores[name]\n\n    # Création d'une liste des joueurs triés par score décroissant, puis par nom croissant\n    sorted_players = SortedList(\n        [(score, name) for name, score in scores.items()],\n        key=lambda x: (-x[0], x[1])\n    )\n\n    # Renvoi des noms des k meilleurs joueurs\n    return [player[1] for player in sorted_players[:k]]\n```"
+  }
+ ]
+}

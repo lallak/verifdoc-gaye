@@ -1,0 +1,22 @@
+{
+ "tid": "T09",
+ "config": "llm_seul",
+ "essai": 2,
+ "code": "from sortedcontainers import SortedList\n\ndef retirer_tous(valeurs, x):\n    sl = SortedList(valeurs)\n    return sl.remove(x) if x in sl else sl\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 3.51,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction retirer_tous(valeurs, x) qui renvoie la liste triée des valeurs après suppression de toutes les occurrences de x. Si x est absent, renvoyer simplement la liste triée.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef retirer_tous(valeurs, x):\n    sl = SortedList(valeurs)\n    return sl.remove(x) if x in sl else sl\n```"
+  }
+ ]
+}

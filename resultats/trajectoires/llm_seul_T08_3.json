@@ -1,0 +1,22 @@
+{
+ "tid": "T08",
+ "config": "llm_seul",
+ "essai": 3,
+ "code": "from sortedcontainers import SortedList\n\ndef k_plus_grands(valeurs, k):\n    if k <= 0:\n        return []\n    if len(valeurs) <= k:\n        return list(valeurs)\n    sorted_list = SortedList(valeurs)\n    return sorted_list[-k:][::-1]\n",
+ "reussi": true,
+ "etapes": 1,
+ "latence_s": 4.68,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction k_plus_grands(valeurs, k) qui renvoie les k plus grandes valeurs dans l'ordre décroissant. Si k dépasse la taille de la liste, renvoyer toutes les valeurs ; si k <= 0, renvoyer une liste vide.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef k_plus_grands(valeurs, k):\n    if k <= 0:\n        return []\n    if len(valeurs) <= k:\n        return list(valeurs)\n    sorted_list = SortedList(valeurs)\n    return sorted_list[-k:][::-1]\n```"
+  }
+ ]
+}

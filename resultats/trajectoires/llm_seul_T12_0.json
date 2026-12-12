@@ -1,0 +1,22 @@
+{
+ "tid": "T12",
+ "config": "llm_seul",
+ "essai": 0,
+ "code": "from sortedcontainers import SortedList\n\ndef evenements_entre(evenements, t1, t2):\n    sorted_list = SortedList()\n    result = []\n\n    for event in evenements:\n        t, name = event\n        if t1 <= t < t2:\n            sorted_list.add((t, name))\n    \n    for t, name in sorted_list:\n        result.append(name)\n    \n    return result\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 6.37,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction evenements_entre(evenements, t1, t2) qui reçoit une liste de couples (horodatage, nom), non triée, et renvoie les noms des événements dont l'horodatage t vérifie t1 <= t < t2, dans l'ordre chronologique. Pour des horodatages égaux, conserver l'ordre d'apparition dans la liste d'entrée.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef evenements_entre(evenements, t1, t2):\n    sorted_list = SortedList()\n    result = []\n\n    for event in evenements:\n        t, name = event\n        if t1 <= t < t2:\n            sorted_list.add((t, name))\n    \n    for t, name in sorted_list:\n        result.append(name)\n    \n    return result\n```"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "tid": "T12",
+ "config": "rag_un_coup",
+ "essai": 2,
+ "code": "from sortedcontainers import SortedList\n\ndef evenements_entre(evenements, t1, t2):\n    sl = SortedList()\n    for t, nom in evenements:\n        if t1 <= t < t2:\n            sl.add(nom)\n    return sl\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 5.19,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nExtraits de la documentation :\n\n[sortedcontainers.SortedList.irange#0]\nSortedList.irange(self, minimum=None, maximum=None, inclusive=(True, True), reverse=False)\nCreate an iterator of values between `minimum` and `maximum`.\n\nBoth `minimum` and `maximum` default to `None` which is automatically\ninclusive of the beginning and end of the sorted list.\n\nThe argument `inclusive` is a pair of booleans that indicates whether\nthe minimum and maximum ought to be included in the range,\nrespectively. The default is ``(True, True)`` such that the range is\ninclusive of both minimum and maximum.\n\nWhen `reverse` is `True` the values are yielded from the iterator in\nreverse order; `reverse` defaults to `False`.\n\n>>> sl = SortedList('abcdefghij')\n>>> it = sl.irange('c', 'f')\n>>> list(it)\n['c', 'd', 'e', 'f']\n\n:param minimum: minimum value to start iterating\n:param maximum: maximum value to stop iterating\n:param inclusive: pair of booleans\n:param bool reverse: yield values in reverse order\n:return: iterator\n\n[sortedcontainers.SortedList.update#0]\nSortedList.update(self, iterable)\nUpdate sorted list by adding all values from `iterable`.\n\nRuntime complexity: `O(k*log(n))` -- approximate.\n\n>>> sl = SortedList()\n>>> sl.update([3, 1, 2])\n>>> sl\nSortedList([1, 2, 3])\n\n:param iterable: iterable of values to add\n\n[sortedcontainers.SortedList.insert#0]\nSortedList.insert(self, index, value)\nRaise not-implemented error.\n\n:raises NotImplementedError: use ``sl.add(value)`` instead\n\n[guide.introduction.sorted_list#3]\n    >>> sl = SortedList('abc')\n    >>> sl + sl\n    SortedList(['a', 'a', 'b', 'b', 'c', 'c'])\n    >>> sl * 3\n    SortedList(['a', 'a', 'a', 'b', 'b', 'b', 'c', 'c', 'c'])\n    >>> sl += 'de'\n    >>> sl\n    SortedList(['a', 'b', 'c', 'd', 'e'])\n    >>> sl *= 2\n    >>> sl\n    SortedList(['a', 'a', 'b', 'b', 'c', 'c', 'd', 'd', 'e', 'e'])\n\nAlthough `SortedList` implements most of the mutable sequence methods,\nthere are five which are not implemented. Each of these methods assigns a value\nat an index which is not supported by `SortedList`.\n\n[sortedcontainers.SortedKeyList.update#0]\nSortedKeyList.update(self, iterable)\nUpdate sorted-key list by adding all values from `iterable`.\n\nRuntime complexity: `O(k*log(n))` -- approximate.\n\n>>> from operator import neg\n>>> skl = SortedKeyList(key=neg)\n>>> skl.update([3, 1, 2])\n>>> skl\nSortedKeyList([3, 2, 1], key=<built-in function neg>)\n\n:param iterable: iterable of values to add\n\nÉcrire une fonction evenements_entre(evenements, t1, t2) qui reçoit une liste de couples (horodatage, nom), non triée, et renvoie les noms des événements dont l'horodatage t vérifie t1 <= t < t2, dans l'ordre chronologique. Pour des horodatages égaux, conserver l'ordre d'apparition dans la liste d'entrée.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef evenements_entre(evenements, t1, t2):\n    sl = SortedList()\n    for t, nom in evenements:\n        if t1 <= t < t2:\n            sl.add(nom)\n    return sl\n```"
+  }
+ ]
+}

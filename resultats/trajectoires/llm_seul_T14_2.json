@@ -1,0 +1,22 @@
+{
+ "tid": "T14",
+ "config": "llm_seul",
+ "essai": 2,
+ "code": "from sortedcontainers import SortedDict\n\ndef valeur_a_l_instant(mesures, t):\n    # Vérifier si le dictionnaire contient des mesures\n    if not mesures:\n        return None\n\n    # Créer une instance de SortedDict pour trier les mesures par horodatage\n    sorted_mesures = SortedDict(mesures)\n\n    # Trouver la dernière mesure <= t\n    for key in reversed(sorted_mesures.keys()):\n        if key <= t:\n            return sorted_mesures[key]\n\n    return None\n",
+ "reussi": true,
+ "etapes": 1,
+ "latence_s": 6.19,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction valeur_a_l_instant(mesures, t) qui reçoit un dictionnaire {horodatage: valeur} de mesures d'un capteur et renvoie la valeur de la dernière mesure prise à l'instant t ou avant. Renvoyer None s'il n'existe aucune mesure à l'instant t ou avant.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedDict\n\ndef valeur_a_l_instant(mesures, t):\n    # Vérifier si le dictionnaire contient des mesures\n    if not mesures:\n        return None\n\n    # Créer une instance de SortedDict pour trier les mesures par horodatage\n    sorted_mesures = SortedDict(mesures)\n\n    # Trouver la dernière mesure <= t\n    for key in reversed(sorted_mesures.keys()):\n        if key <= t:\n            return sorted_mesures[key]\n\n    return None\n```"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "tid": "T13",
+ "config": "llm_seul",
+ "essai": 3,
+ "code": "from sortedcontainers import SortedList\n\ndef compter_inversions(valeurs):\n    sl = SortedList()\n    inv_count = 0\n    for i in range(len(valeurs) - 1, -1, -1):\n        # Chercher le premier élément inférieur ou égal à valeurs[i] dans la liste\n        # qui est déjà triée\n        # Si la liste est vide, pas de inversion\n        if sl:\n            # Trouver le premier élément <= valeurs[i]\n            # Utiliser bisect_left pour le trouver\n            idx = sl.bisect_left(valeurs[i])\n            inv_count += idx\n        sl.add(valeurs[i])\n    return inv_count\n",
+ "reussi": true,
+ "etapes": 1,
+ "latence_s": 7.28,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction compter_inversions(valeurs) qui renvoie le nombre de couples d'indices (i, j) avec i < j et valeurs[i] > valeurs[j], en temps meilleur que quadratique.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef compter_inversions(valeurs):\n    sl = SortedList()\n    inv_count = 0\n    for i in range(len(valeurs) - 1, -1, -1):\n        # Chercher le premier élément inférieur ou égal à valeurs[i] dans la liste\n        # qui est déjà triée\n        # Si la liste est vide, pas de inversion\n        if sl:\n            # Trouver le premier élément <= valeurs[i]\n            # Utiliser bisect_left pour le trouver\n            idx = sl.bisect_left(valeurs[i])\n            inv_count += idx\n        sl.add(valeurs[i])\n    return inv_count\n```"
+  }
+ ]
+}

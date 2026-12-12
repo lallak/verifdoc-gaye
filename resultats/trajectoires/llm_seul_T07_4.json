@@ -1,0 +1,22 @@
+{
+ "tid": "T07",
+ "config": "llm_seul",
+ "essai": 4,
+ "code": "from sortedcontainers import SortedList\n\ndef rang(valeurs, x):\n    sorted_list = SortedList(valeurs)\n    return sorted_list.count(x)\n",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 3.5,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction rang(valeurs, x) qui renvoie le nombre de valeurs de la liste strictement inférieures à x.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef rang(valeurs, x):\n    sorted_list = SortedList(valeurs)\n    return sorted_list.count(x)\n```"
+  }
+ ]
+}

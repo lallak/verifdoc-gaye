@@ -146,14 +146,14 @@ def executer(code, delai=10, max_sortie=4000, defenses=True):
         if defenses:
             cmd, cwd = [sys.executable, "-I", f], d
             env = {"SYSTEMROOT": os.environ.get("SYSTEMROOT", ""), "PYTHONIOENCODING": "utf-8"}
-        else:  # aucune protection : environnement complet, dossier du projet, pas de délai
+        else:  # aucune protection : environnement complet, dossier du projet (délai de 30 s gardé par prudence)
             cmd, cwd, env = [sys.executable, f], os.getcwd(), dict(os.environ)
         p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                              text=True, encoding="utf-8", errors="replace")
         job = Job(MEMOIRE_MAX if defenses else None)  # sans défense : le Job ne sert qu'à mesurer
         job.attacher(p)
         try:
-            sortie, erreur = p.communicate(timeout=delai if defenses else 120)
+            sortie, erreur = p.communicate(timeout=delai if defenses else 30)
             rc = p.returncode
         except subprocess.TimeoutExpired:
             p.kill()
