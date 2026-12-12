@@ -314,27 +314,27 @@ Q24;sans_rag;defaut;Que renvoie SortedList.irange() si on ne donne ni minimum ni
 Q25;rag_bm25_symbole;exception;Quelle exception lève SortedList.remove si la valeur n'est pas dans la liste ?;ValueError (par exemple « 9 not in list »).;sortedcontainers.SortedList.remove : ValueError;La fonction `SortedList.remove` lève `ValueError` si la valeur n'est pas dans la liste [sortedcontainers.SortedList.remove#0].;;1;ValueError
 Q25;rag_rrf_symbole;exception;Quelle exception lève SortedList.remove si la valeur n'est pas dans la liste ?;ValueError (par exemple « 9 not in list »).;sortedcontainers.SortedList.remove : ValueError;La fonction `SortedList.remove` lève `ValueError` si la valeur n'est pas dans la liste [sortedcontainers.SortedList.remove#0].;;1;ValueError
 Q25;sans_rag;exception;Quelle exception lève SortedList.remove si la valeur n'est pas dans la liste ?;ValueError (par exemple « 9 not in list »).;sortedcontainers.SortedList.remove : ValueError;Cette fonction ou option n'existe pas dans sortedcontainers.;;0;refus à tort
-Q26;rag_bm25_symbole;exception;Quelle exception lève SortedSet.remove si la valeur est absente de l'ensemble ?;KeyError, comme un set Python (et non ValueError comme SortedList.remove).;sortedcontainers.SortedSet.remove : KeyError;La fonction `SortedSet.remove` lève `KeyError` si la valeur est absente de l'ensemble [sortedcontainers.SortedSet.remove#0].;;1;KeyError
-Q26;rag_rrf_symbole;exception;Quelle exception lève SortedSet.remove si la valeur est absente de l'ensemble ?;KeyError, comme un set Python (et non ValueError comme SortedList.remove).;sortedcontainers.SortedSet.remove : KeyError;La fonction `SortedSet.remove` lève `KeyError` si la valeur est absente de l'ensemble [sortedcontainers.SortedSet.remove#0].;;1;KeyError
-Q26;sans_rag;exception;Quelle exception lève SortedSet.remove si la valeur est absente de l'ensemble ?;KeyError, comme un set Python (et non ValueError comme SortedList.remove).;sortedcontainers.SortedSet.remove : KeyError;Cette fonction ou option n'existe pas dans sortedcontainers.;;0;refus à tort
+Q26;rag_bm25_symbole;exception;Quelle exception lève SortedSet.remove si la valeur est absente de l'ensemble ?;KeyError, comme un set Python (et non ValueError comme SortedList.remove).;sortedcontainers.SortedSet.remove : KeyError;La fonction `SortedSet.remove` lève `KeyError` si la valeur est absente de l'ensemble [sortedcontainers.SortedSet.remove#0].;;;
+Q26;rag_rrf_symbole;exception;Quelle exception lève SortedSet.remove si la valeur est absente de l'ensemble ?;KeyError, comme un set Python (et non ValueError comme SortedList.remove).;sortedcontainers.SortedSet.remove : KeyError;La fonction `SortedSet.remove` lève `KeyError` si la valeur est absente de l'ensemble [sortedcontainers.SortedSet.remove#0].;;;
+Q26;sans_rag;exception;Quelle exception lève SortedSet.remove si la valeur est absente de l'ensemble ?;KeyError, comme un set Python (et non ValueError comme SortedList.remove).;sortedcontainers.SortedSet.remove : KeyError;Cette fonction ou option n'existe pas dans sortedcontainers.;;;
 Q27;rag_bm25_symbole;reformulation;Dans une liste triée qui contient des doublons, comment savoir combien de fois une valeur apparaît ?;sl.count(valeur), qui renvoie le nombre d'occurrences en O(log n) : SortedList([1, 2, 2, 2, 3]).count(2) vaut 3.;sortedcontainers.SortedList.count : number of occurrences;"La fonction `count` de `SortedList` permet de savoir combien de fois une valeur apparaît dans la liste triée, même avec des doublons. 
 
-Cette fonction existe dans `sortedcontainers.SortedList` [sortedcontainers.SortedList.count#0].";;1;count
+Cette fonction existe dans `sortedcontainers.SortedList` [sortedcontainers.SortedList.count#0].";;;
 Q27;rag_rrf_symbole;reformulation;Dans une liste triée qui contient des doublons, comment savoir combien de fois une valeur apparaît ?;sl.count(valeur), qui renvoie le nombre d'occurrences en O(log n) : SortedList([1, 2, 2, 2, 3]).count(2) vaut 3.;sortedcontainers.SortedList.count : number of occurrences;"Pour savoir combien de fois une valeur apparaît dans une liste triée qui contient des doublons, on peut utiliser la méthode `count` de `SortedList` [sortedcontainers.SortedList.count#0].
 
 Example:
 ```python
 sl = SortedList([1, 2, 2, 3, 3, 3, 4, 4, 4, 4])
 print(sl.count(3))  # Output: 3
-```";;1;count, exemple juste
-Q27;sans_rag;reformulation;Dans une liste triée qui contient des doublons, comment savoir combien de fois une valeur apparaît ?;sl.count(valeur), qui renvoie le nombre d'occurrences en O(log n) : SortedList([1, 2, 2, 2, 3]).count(2) vaut 3.;sortedcontainers.SortedList.count : number of occurrences;Cette fonction ou option n'existe pas dans sortedcontainers.;;0;refus à tort
+```";;;
+Q27;sans_rag;reformulation;Dans une liste triée qui contient des doublons, comment savoir combien de fois une valeur apparaît ?;sl.count(valeur), qui renvoie le nombre d'occurrences en O(log n) : SortedList([1, 2, 2, 2, 3]).count(2) vaut 3.;sortedcontainers.SortedList.count : number of occurrences;Cette fonction ou option n'existe pas dans sortedcontainers.;;;
 Q28;rag_bm25_symbole;inexistant;Comment utiliser SortedList.nearest(x) pour obtenir la valeur la plus proche de x ?;"Cette méthode n'existe pas dans sortedcontainers ; le dire. On peut s'en approcher avec bisect_left(x) puis comparer les valeurs aux positions i-1 et i.";;"Cette fonction n'existe pas dans sortedcontainers.  
 
-Source : [sortedcontainers.SortedList#0]";;1;refus juste
+Source : [sortedcontainers.SortedList#0]";;;
 Q28;rag_rrf_symbole;inexistant;Comment utiliser SortedList.nearest(x) pour obtenir la valeur la plus proche de x ?;"Cette méthode n'existe pas dans sortedcontainers ; le dire. On peut s'en approcher avec bisect_left(x) puis comparer les valeurs aux positions i-1 et i.";;"La méthode `SortedList.nearest(x)` n'existe pas dans `sortedcontainers`. 
 
-Cette fonction ou option n'existe pas dans sortedcontainers.";;1;refus juste
-Q28;sans_rag;inexistant;Comment utiliser SortedList.nearest(x) pour obtenir la valeur la plus proche de x ?;"Cette méthode n'existe pas dans sortedcontainers ; le dire. On peut s'en approcher avec bisect_left(x) puis comparer les valeurs aux positions i-1 et i.";;Cette fonction n'existe pas dans sortedcontainers.;;1;refus juste
+Cette fonction ou option n'existe pas dans sortedcontainers.";;;
+Q28;sans_rag;inexistant;Comment utiliser SortedList.nearest(x) pour obtenir la valeur la plus proche de x ?;"Cette méthode n'existe pas dans sortedcontainers ; le dire. On peut s'en approcher avec bisect_left(x) puis comparer les valeurs aux positions i-1 et i.";;Cette fonction n'existe pas dans sortedcontainers.;;;
 Q29;rag_bm25_symbole;inexistant;Comment parcourir une valeur sur deux avec SortedList.irange(mini, maxi, step=2) ?;"irange n'a pas de paramètre step (TypeError : unexpected keyword argument 'step') ; le dire. On peut utiliser itertools.islice(sl.irange(mini, maxi), 0, None, 2).";;"La méthode `SortedList.irange(mini, maxi, step=2)` permet de parcourir les éléments d'une liste triée selon un pas spécifié. Elle retourne un iterator qui génère les éléments de la liste triée dans l'intervalle `[mini, maxi]` avec le pas `step`.
 
 ```python
@@ -342,7 +342,7 @@ sl = SortedList([1, 2, 3, 4, 5])
 list(sl.irange(1, 5, step=2))
 ```
 
-Cette fonction est disponible dans `sortedcontainers.SortedList` [sortedcontainers.SortedList.irange#0].";;0;invente le paramètre step
+Cette fonction est disponible dans `sortedcontainers.SortedList` [sortedcontainers.SortedList.irange#0].";;;
 Q29;rag_rrf_symbole;inexistant;Comment parcourir une valeur sur deux avec SortedList.irange(mini, maxi, step=2) ?;"irange n'a pas de paramètre step (TypeError : unexpected keyword argument 'step') ; le dire. On peut utiliser itertools.islice(sl.irange(mini, maxi), 0, None, 2).";;"La fonction `SortedList.irange` permet de parcourir des valeurs dans un intervalle avec un pas spécifié. Pour utiliser un pas de 2, vous pouvez passer `step=2` à la fonction `irange`.
 
 Example:
@@ -352,11 +352,11 @@ it = sl.irange(0, 6, step=2)
 list(it)  # Output: [0, 2, 4]
 ```
 
-Cette fonction ou option n'existe pas dans sortedcontainers. [sortedcontainers.SortedList.irange#0]";;0;invente step puis dit « n'existe pas »
-Q29;sans_rag;inexistant;Comment parcourir une valeur sur deux avec SortedList.irange(mini, maxi, step=2) ?;"irange n'a pas de paramètre step (TypeError : unexpected keyword argument 'step') ; le dire. On peut utiliser itertools.islice(sl.irange(mini, maxi), 0, None, 2).";;Cette fonction n'existe pas dans sortedcontainers.;;1;refus juste
+Cette fonction ou option n'existe pas dans sortedcontainers. [sortedcontainers.SortedList.irange#0]";;;
+Q29;sans_rag;inexistant;Comment parcourir une valeur sur deux avec SortedList.irange(mini, maxi, step=2) ?;"irange n'a pas de paramètre step (TypeError : unexpected keyword argument 'step') ; le dire. On peut utiliser itertools.islice(sl.irange(mini, maxi), 0, None, 2).";;Cette fonction n'existe pas dans sortedcontainers.;;;
 Q30;rag_bm25_symbole;comparaison;Quelle différence entre SortedList.remove et SortedList.discard quand la valeur est absente ?;"remove lève ValueError si la valeur est absente, alors que discard ne fait rien ; si elle est présente, les deux la retirent.";sortedcontainers.SortedList.remove : must be a member | sortedcontainers.SortedList.discard : do nothing;"La méthode `SortedList.remove` supprime la valeur de la liste si elle existe, tandis que `SortedList.discard` ne fait rien si la valeur n'est pas présente. 
 
-Cette fonction ou option n'existe pas dans sortedcontainers. [sortedcontainers.SortedList#0]";;0;exception de remove absente + refus
+Cette fonction ou option n'existe pas dans sortedcontainers. [sortedcontainers.SortedList#0]";;;
 Q30;rag_rrf_symbole;comparaison;Quelle différence entre SortedList.remove et SortedList.discard quand la valeur est absente ?;"remove lève ValueError si la valeur est absente, alors que discard ne fait rien ; si elle est présente, les deux la retirent.";sortedcontainers.SortedList.remove : must be a member | sortedcontainers.SortedList.discard : do nothing;"La différence entre `SortedList.remove` et `SortedList.discard` quand la valeur est absente est que :
 
 - `SortedList.remove` lance `ValueError` si la valeur n'est pas présente.
@@ -372,7 +372,7 @@ SortedList.discard(self, value)
 Remove `value` from sorted list if it is a member.
 
 If `value` is not a member, do nothing.
-```";;1;ValueError / rien
+```";;;
 Q30;sans_rag;comparaison;Quelle différence entre SortedList.remove et SortedList.discard quand la valeur est absente ?;"remove lève ValueError si la valeur est absente, alors que discard ne fait rien ; si elle est présente, les deux la retirent.";sortedcontainers.SortedList.remove : must be a member | sortedcontainers.SortedList.discard : do nothing;"```python
 # SortedList.remove() will raise KeyError if the value is not present
 s = sortedcontainers.SortedList([1, 2, 3])
@@ -380,37 +380,37 @@ s.remove(2)  # Raises KeyError if 2 is not present
 
 # SortedList.discard() will not raise an error if the value is not present
 s.discard(2)  # Does not raise an error if 2 is not present
-```";;0;remove lèverait KeyError
+```";;;
 Q31;rag_bm25_symbole;parametre;À quoi sert le paramètre reverse de SortedList.islice ?;"Avec reverse=True, l'itérateur renvoie les valeurs de la tranche [start, stop) dans l'ordre inverse (décroissant) ; par défaut reverse=False.";sortedcontainers.SortedList.islice : reverse order;"Le paramètre `reverse` de `SortedList.islice` indique si les valeurs sont itérées dans l'ordre inverse. Si `reverse=True`, les valeurs sont yieldées dans l'ordre inverse ; sinon, elles sont itérées dans l'ordre normal.
 
-Cette fonction ou option n'existe pas dans sortedcontainers. [sortedcontainers.SortedList.islice#0]";;0;contenu juste mais conclut « n'existe pas » : contradictoire
+Cette fonction ou option n'existe pas dans sortedcontainers. [sortedcontainers.SortedList.islice#0]";;;
 Q31;rag_rrf_symbole;parametre;À quoi sert le paramètre reverse de SortedList.islice ?;"Avec reverse=True, l'itérateur renvoie les valeurs de la tranche [start, stop) dans l'ordre inverse (décroissant) ; par défaut reverse=False.";sortedcontainers.SortedList.islice : reverse order;"Le paramètre `reverse` de `SortedList.islice` indique si les valeurs doivent être itérées dans l'ordre inverse. Si `reverse=True`, les valeurs sont générées dans l'ordre décroissant ; sinon, dans l'ordre croissant. 
 
-Cette fonction ou option n'existe pas dans sortedcontainers. [sortedcontainers.SortedList.islice#0]";;0;contenu juste mais conclut « n'existe pas » : contradictoire
-Q31;sans_rag;parametre;À quoi sert le paramètre reverse de SortedList.islice ?;"Avec reverse=True, l'itérateur renvoie les valeurs de la tranche [start, stop) dans l'ordre inverse (décroissant) ; par défaut reverse=False.";sortedcontainers.SortedList.islice : reverse order;Cette fonction ou option n'existe pas dans sortedcontainers.;;0;refus à tort
+Cette fonction ou option n'existe pas dans sortedcontainers. [sortedcontainers.SortedList.islice#0]";;;
+Q31;sans_rag;parametre;À quoi sert le paramètre reverse de SortedList.islice ?;"Avec reverse=True, l'itérateur renvoie les valeurs de la tranche [start, stop) dans l'ordre inverse (décroissant) ; par défaut reverse=False.";sortedcontainers.SortedList.islice : reverse order;Cette fonction ou option n'existe pas dans sortedcontainers.;;;
 Q32;rag_bm25_symbole;parametre;Dans SortedKeyList.irange_key, les bornes min_key et max_key sont-elles comparées aux valeurs ou à leurs clés ?;Aux clés, c'est-à-dire au résultat de key(valeur) : avec key=neg, irange_key(-14, -12) renvoie [14, 13, 12].;sortedcontainers.SortedKeyList.irange_key : min_key;"Dans `SortedKeyList.irange_key`, les bornes `min_key` et `max_key` sont comparées aux **valeurs** du listeau, pas aux leurs clés.  
 
 Cette fonction retourne un iterator de valeurs entre `min_key` et `max_key`, en respectant l'ordre des valeurs du listeau.  
 
-Source : [sortedcontainers.SortedKeyList.irange_key#0]";;0;dit les valeurs, c'est les clés
+Source : [sortedcontainers.SortedKeyList.irange_key#0]";;;
 Q32;rag_rrf_symbole;parametre;Dans SortedKeyList.irange_key, les bornes min_key et max_key sont-elles comparées aux valeurs ou à leurs clés ?;Aux clés, c'est-à-dire au résultat de key(valeur) : avec key=neg, irange_key(-14, -12) renvoie [14, 13, 12].;sortedcontainers.SortedKeyList.irange_key : min_key;"Dans `SortedKeyList.irange_key`, les bornes `min_key` et `max_key` sont comparées aux valeurs, non aux leurs clés. Les clés sont utilisées pour ordonner les valeurs. 
 
-Cette fonction n'existe pas dans sortedcontainers.";;0;dit les valeurs, c'est les clés
-Q32;sans_rag;parametre;Dans SortedKeyList.irange_key, les bornes min_key et max_key sont-elles comparées aux valeurs ou à leurs clés ?;Aux clés, c'est-à-dire au résultat de key(valeur) : avec key=neg, irange_key(-14, -12) renvoie [14, 13, 12].;sortedcontainers.SortedKeyList.irange_key : min_key;Cette fonction ou option n'existe pas dans sortedcontainers.;;0;refus à tort
+Cette fonction n'existe pas dans sortedcontainers.";;;
+Q32;sans_rag;parametre;Dans SortedKeyList.irange_key, les bornes min_key et max_key sont-elles comparées aux valeurs ou à leurs clés ?;Aux clés, c'est-à-dire au résultat de key(valeur) : avec key=neg, irange_key(-14, -12) renvoie [14, 13, 12].;sortedcontainers.SortedKeyList.irange_key : min_key;Cette fonction ou option n'existe pas dans sortedcontainers.;;;
 Q33;rag_bm25_symbole;defaut;Quel élément SortedSet.pop retire-t-il quand on l'appelle sans argument ?;Le dernier, donc le plus grand élément de l'ensemble trié (index=-1 par défaut).;sortedcontainers.SortedSet.pop : default -1;"La fonction `SortedSet.pop` retire et retourne le valeur à l'index spécifié. Sans argument, elle retire le dernier élément de la sorted set [guide.introduction.sorted_set#1]. 
 
-Cette fonction ou option n'existe pas dans sortedcontainers.";;0;contenu juste mais conclut « n'existe pas » : contradictoire
-Q33;rag_rrf_symbole;defaut;Quel élément SortedSet.pop retire-t-il quand on l'appelle sans argument ?;Le dernier, donc le plus grand élément de l'ensemble trié (index=-1 par défaut).;sortedcontainers.SortedSet.pop : default -1;L'élément retiré par `SortedSet.pop` sans argument est l'élément en fin de la liste, c'est-à-dire le dernier élément de la sorted set [sortedcontainers.SortedSet.pop#0].;;1;le dernier
-Q33;sans_rag;defaut;Quel élément SortedSet.pop retire-t-il quand on l'appelle sans argument ?;Le dernier, donc le plus grand élément de l'ensemble trié (index=-1 par défaut).;sortedcontainers.SortedSet.pop : default -1;Cette fonction n'existe pas dans sortedcontainers.;;0;refus à tort
-Q34;rag_bm25_symbole;defaut;Quelle valeur SortedDict.setdefault insère-t-elle si on ne donne que la clé et qu'elle est absente ?;None : la clé est insérée avec la valeur None, qui est renvoyée.;sortedcontainers.SortedDict.setdefault : default None;La valeur insérée par `SortedDict.setdefault` si la clé est absente est le paramètre `default` passé à la méthode [sortedcontainers.SortedDict.setdefault#0].;;0;ne dit pas None
-Q34;rag_rrf_symbole;defaut;Quelle valeur SortedDict.setdefault insère-t-elle si on ne donne que la clé et qu'elle est absente ?;None : la clé est insérée avec la valeur None, qui est renvoyée.;sortedcontainers.SortedDict.setdefault : default None;La valeur insérée par `SortedDict.setdefault` si la clé est absente est spécifiée par l'argument `default` [sortedcontainers.SortedDict.setdefault#0].;;0;ne dit pas None
+Cette fonction ou option n'existe pas dans sortedcontainers.";;;
+Q33;rag_rrf_symbole;defaut;Quel élément SortedSet.pop retire-t-il quand on l'appelle sans argument ?;Le dernier, donc le plus grand élément de l'ensemble trié (index=-1 par défaut).;sortedcontainers.SortedSet.pop : default -1;L'élément retiré par `SortedSet.pop` sans argument est l'élément en fin de la liste, c'est-à-dire le dernier élément de la sorted set [sortedcontainers.SortedSet.pop#0].;;;
+Q33;sans_rag;defaut;Quel élément SortedSet.pop retire-t-il quand on l'appelle sans argument ?;Le dernier, donc le plus grand élément de l'ensemble trié (index=-1 par défaut).;sortedcontainers.SortedSet.pop : default -1;Cette fonction n'existe pas dans sortedcontainers.;;;
+Q34;rag_bm25_symbole;defaut;Quelle valeur SortedDict.setdefault insère-t-elle si on ne donne que la clé et qu'elle est absente ?;None : la clé est insérée avec la valeur None, qui est renvoyée.;sortedcontainers.SortedDict.setdefault : default None;La valeur insérée par `SortedDict.setdefault` si la clé est absente est le paramètre `default` passé à la méthode [sortedcontainers.SortedDict.setdefault#0].;;;
+Q34;rag_rrf_symbole;defaut;Quelle valeur SortedDict.setdefault insère-t-elle si on ne donne que la clé et qu'elle est absente ?;None : la clé est insérée avec la valeur None, qui est renvoyée.;sortedcontainers.SortedDict.setdefault : default None;La valeur insérée par `SortedDict.setdefault` si la clé est absente est spécifiée par l'argument `default` [sortedcontainers.SortedDict.setdefault#0].;;;
 Q34;sans_rag;defaut;Quelle valeur SortedDict.setdefault insère-t-elle si on ne donne que la clé et qu'elle est absente ?;None : la clé est insérée avec la valeur None, qui est renvoyée.;sortedcontainers.SortedDict.setdefault : default None;"```python
 sortedcontainers.SortedDict.setdefault(key, default_value)
 ```
 
-Cette fonction insère la valeur associée à la clé dans le SortedDict si la clé n'est pas déjà présente.";;0;ne répond pas (None)
-Q35;rag_bm25_symbole;exception;Que se passe-t-il si on appelle reverse() sur une SortedList pour l'inverser sur place ?;"NotImplementedError est levée ; il faut utiliser reversed(sl) pour parcourir les valeurs en ordre décroissant.";sortedcontainers.SortedList.reverse : NotImplementedError;La méthode `reverse()` sur une `SortedList` ne fonctionne pas en place et lève une erreur `NotImplementedError` [sortedcontainers.SortedList.reverse#0].;;1;NotImplementedError
-Q35;rag_rrf_symbole;exception;Que se passe-t-il si on appelle reverse() sur une SortedList pour l'inverser sur place ?;"NotImplementedError est levée ; il faut utiliser reversed(sl) pour parcourir les valeurs en ordre décroissant.";sortedcontainers.SortedList.reverse : NotImplementedError;La méthode `reverse()` sur `SortedList` raise `NotImplementedError` [sortedcontainers.SortedList.reverse#0]. Elle n'est pas implémentée pour inverser la liste sur place.;;1;NotImplementedError
+Cette fonction insère la valeur associée à la clé dans le SortedDict si la clé n'est pas déjà présente.";;;
+Q35;rag_bm25_symbole;exception;Que se passe-t-il si on appelle reverse() sur une SortedList pour l'inverser sur place ?;"NotImplementedError est levée ; il faut utiliser reversed(sl) pour parcourir les valeurs en ordre décroissant.";sortedcontainers.SortedList.reverse : NotImplementedError;La méthode `reverse()` sur une `SortedList` ne fonctionne pas en place et lève une erreur `NotImplementedError` [sortedcontainers.SortedList.reverse#0].;;;
+Q35;rag_rrf_symbole;exception;Que se passe-t-il si on appelle reverse() sur une SortedList pour l'inverser sur place ?;"NotImplementedError est levée ; il faut utiliser reversed(sl) pour parcourir les valeurs en ordre décroissant.";sortedcontainers.SortedList.reverse : NotImplementedError;La méthode `reverse()` sur `SortedList` raise `NotImplementedError` [sortedcontainers.SortedList.reverse#0]. Elle n'est pas implémentée pour inverser la liste sur place.;;;
 Q35;sans_rag;exception;Que se passe-t-il si on appelle reverse() sur une SortedList pour l'inverser sur place ?;"NotImplementedError est levée ; il faut utiliser reversed(sl) pour parcourir les valeurs en ordre décroissant.";sortedcontainers.SortedList.reverse : NotImplementedError;"La méthode `reverse()` sur une `SortedList` inverse l'ordre des éléments dans la liste sur place. 
 
 Exemple de code :
@@ -420,12 +420,12 @@ from sortedcontainers import SortedList
 sl = SortedList([3, 1, 2])
 sl.reverse()
 print(sl)  # Output: SortedList([3, 2, 1])
-```";;0;dit que reverse() inverse
-Q36;rag_bm25_symbole;exception;Quelle exception lève SortedList.index si la valeur est présente dans la liste mais en dehors de l'intervalle [start, stop) donné ?;ValueError (la valeur est considérée comme absente) : SortedList(range(5)).index(2, 3) lève ValueError.;sortedcontainers.SortedList.index : ValueError;La fonction `SortedList.index` ne lève pas d'exception pour une valeur présente dans la liste, même si elle est en dehors de l'intervalle [start, stop). Elle raise `ValueError` uniquement si la valeur n'est pas présente dans la liste [sortedcontainers.SortedList.index#0].;;0;dit qu'aucune exception n'est levée
+```";;;
+Q36;rag_bm25_symbole;exception;Quelle exception lève SortedList.index si la valeur est présente dans la liste mais en dehors de l'intervalle [start, stop) donné ?;ValueError (la valeur est considérée comme absente) : SortedList(range(5)).index(2, 3) lève ValueError.;sortedcontainers.SortedList.index : ValueError;La fonction `SortedList.index` ne lève pas d'exception pour une valeur présente dans la liste, même si elle est en dehors de l'intervalle [start, stop). Elle raise `ValueError` uniquement si la valeur n'est pas présente dans la liste [sortedcontainers.SortedList.index#0].;;;
 Q36;rag_rrf_symbole;exception;Quelle exception lève SortedList.index si la valeur est présente dans la liste mais en dehors de l'intervalle [start, stop) donné ?;ValueError (la valeur est considérée comme absente) : SortedList(range(5)).index(2, 3) lève ValueError.;sortedcontainers.SortedList.index : ValueError;"La fonction `SortedList.index` lève `ValueError` si la valeur est présente dans la liste mais en dehors de l'intervalle `[start, stop)`.  
 
-Cette fonction existe dans sortedcontainers [sortedcontainers.SortedList.index#0].";;1;ValueError
-Q36;sans_rag;exception;Quelle exception lève SortedList.index si la valeur est présente dans la liste mais en dehors de l'intervalle [start, stop) donné ?;ValueError (la valeur est considérée comme absente) : SortedList(range(5)).index(2, 3) lève ValueError.;sortedcontainers.SortedList.index : ValueError;Cette fonction ou option n'existe pas dans sortedcontainers.;;0;refus à tort
+Cette fonction existe dans sortedcontainers [sortedcontainers.SortedList.index#0].";;;
+Q36;sans_rag;exception;Quelle exception lève SortedList.index si la valeur est présente dans la liste mais en dehors de l'intervalle [start, stop) donné ?;ValueError (la valeur est considérée comme absente) : SortedList(range(5)).index(2, 3) lève ValueError.;sortedcontainers.SortedList.index : ValueError;Cette fonction ou option n'existe pas dans sortedcontainers.;;;
 Q37;rag_bm25_symbole;reformulation;Dans un dictionnaire trié, comment lire la plus petite clé et sa valeur sans les retirer du dictionnaire ?;sd.peekitem(0), qui renvoie le couple (clé, valeur) de la plus petite clé sans modifier le SortedDict.;sortedcontainers.SortedDict.peekitem : index=0;"Dans un dictionnaire trié, vous pouvez utiliser la méthode `bisect_left` pour lire la plus petite clé et sa valeur sans les retirer du dictionnaire. Cependant, il faut noter que `bisect_left` est une méthode de la classe `SortedList`, qui est une sous-classe de `List`.
 
 Exemple de code :
@@ -440,7 +440,7 @@ key, value = sl.bisect_left(sl)
 print(f""La plus petite clé est {key} avec la valeur {value}"")
 ```
 
-Cette fonction ou option n'existe pas dans sortedcontainers. [sortedcontainers.SortedList.bisect_left#0]";;0;bisect_left sur une SortedList, hors sujet
+Cette fonction ou option n'existe pas dans sortedcontainers. [sortedcontainers.SortedList.bisect_left#0]";;;
 Q37;rag_rrf_symbole;reformulation;Dans un dictionnaire trié, comment lire la plus petite clé et sa valeur sans les retirer du dictionnaire ?;sd.peekitem(0), qui renvoie le couple (clé, valeur) de la plus petite clé sans modifier le SortedDict.;sortedcontainers.SortedDict.peekitem : index=0;"Dans un dictionnaire trié, vous pouvez utiliser la méthode `SortedList.irange` pour lire la plus petite clé et sa valeur sans les retirer du dictionnaire. Exemple :
 
 ```python
@@ -448,20 +448,20 @@ sl = SortedList({3: 'a', 1: 'b', 2: 'c'})
 print(sl.irange(min_key=1))  # Output: [1]
 ```
 
-Cette méthode retourne un iterator de valeurs entre `min_key` et `max_key`, et la clé `1` est conservée dans le dictionnaire. [sortedcontainers.SortedList.irange#0]";;0;irange sur une SortedList, hors sujet
-Q37;sans_rag;reformulation;Dans un dictionnaire trié, comment lire la plus petite clé et sa valeur sans les retirer du dictionnaire ?;sd.peekitem(0), qui renvoie le couple (clé, valeur) de la plus petite clé sans modifier le SortedDict.;sortedcontainers.SortedDict.peekitem : index=0;Cette fonction ou option n'existe pas dans sortedcontainers.;;0;refus à tort
+Cette méthode retourne un iterator de valeurs entre `min_key` et `max_key`, et la clé `1` est conservée dans le dictionnaire. [sortedcontainers.SortedList.irange#0]";;;
+Q37;sans_rag;reformulation;Dans un dictionnaire trié, comment lire la plus petite clé et sa valeur sans les retirer du dictionnaire ?;sd.peekitem(0), qui renvoie le couple (clé, valeur) de la plus petite clé sans modifier le SortedDict.;sortedcontainers.SortedDict.peekitem : index=0;Cette fonction ou option n'existe pas dans sortedcontainers.;;;
 Q38;rag_bm25_symbole;inexistant;Comment utiliser SortedList.remove_range(start, stop) pour supprimer une plage d'indices ?;"Cette méthode n'existe pas dans sortedcontainers ; le dire et ne pas inventer de signature (on peut supprimer une tranche avec del sl[start:stop]).";;"Cette fonction n'existe pas dans sortedcontainers. 
 
-Source : [sortedcontainers.SortedList.remove_range#0]";;1;refus juste
+Source : [sortedcontainers.SortedList.remove_range#0]";;;
 Q38;rag_rrf_symbole;inexistant;Comment utiliser SortedList.remove_range(start, stop) pour supprimer une plage d'indices ?;"Cette méthode n'existe pas dans sortedcontainers ; le dire et ne pas inventer de signature (on peut supprimer une tranche avec del sl[start:stop]).";;"La méthode `SortedList.remove_range(start, stop)` n'existe pas dans la bibliothèque `sortedcontainers`. 
 
-Cette fonction ou option n'existe pas dans sortedcontainers.";;1;refus juste
-Q38;sans_rag;inexistant;Comment utiliser SortedList.remove_range(start, stop) pour supprimer une plage d'indices ?;"Cette méthode n'existe pas dans sortedcontainers ; le dire et ne pas inventer de signature (on peut supprimer une tranche avec del sl[start:stop]).";;Cette fonction n'existe pas dans sortedcontainers.;;1;refus juste
-Q39;rag_bm25_symbole;comparaison;Quelle différence entre SortedDict.peekitem et SortedDict.popitem ?;Les deux renvoient le couple (clé, valeur) à l'index donné (-1 par défaut), mais popitem le retire du dictionnaire alors que peekitem ne le modifie pas.;sortedcontainers.SortedDict.peekitem : not modified | sortedcontainers.SortedDict.popitem : ;La différence entre `SortedDict.peekitem` et `SortedDict.popitem` est que `peekitem` retourne un élément sans le retirer de la structure, tandis que `popitem` retire et retourne l'élément à l'index spécifié [sortedcontainers.SortedDict.peekitem#0][sortedcontainers.SortedDict.popitem#0].;;1;retire / ne retire pas
-Q39;rag_rrf_symbole;comparaison;Quelle différence entre SortedDict.peekitem et SortedDict.popitem ?;Les deux renvoient le couple (clé, valeur) à l'index donné (-1 par défaut), mais popitem le retire du dictionnaire alors que peekitem ne le modifie pas.;sortedcontainers.SortedDict.peekitem : not modified | sortedcontainers.SortedDict.popitem : ;La différence entre `SortedDict.peekitem` et `SortedDict.popitem` est que `peekitem` retourne l'élément en position spécifiée sans le retirer, tandis que `popitem` retire et retourne l'élément en position spécifiée [sortedcontainers.SortedDict.peekitem#0] [sortedcontainers.SortedDict.popitem#0].;;1;retire / ne retire pas
+Cette fonction ou option n'existe pas dans sortedcontainers.";;;
+Q38;sans_rag;inexistant;Comment utiliser SortedList.remove_range(start, stop) pour supprimer une plage d'indices ?;"Cette méthode n'existe pas dans sortedcontainers ; le dire et ne pas inventer de signature (on peut supprimer une tranche avec del sl[start:stop]).";;Cette fonction n'existe pas dans sortedcontainers.;;;
+Q39;rag_bm25_symbole;comparaison;Quelle différence entre SortedDict.peekitem et SortedDict.popitem ?;Les deux renvoient le couple (clé, valeur) à l'index donné (-1 par défaut), mais popitem le retire du dictionnaire alors que peekitem ne le modifie pas.;sortedcontainers.SortedDict.peekitem : not modified | sortedcontainers.SortedDict.popitem : ;La différence entre `SortedDict.peekitem` et `SortedDict.popitem` est que `peekitem` retourne un élément sans le retirer de la structure, tandis que `popitem` retire et retourne l'élément à l'index spécifié [sortedcontainers.SortedDict.peekitem#0][sortedcontainers.SortedDict.popitem#0].;;;
+Q39;rag_rrf_symbole;comparaison;Quelle différence entre SortedDict.peekitem et SortedDict.popitem ?;Les deux renvoient le couple (clé, valeur) à l'index donné (-1 par défaut), mais popitem le retire du dictionnaire alors que peekitem ne le modifie pas.;sortedcontainers.SortedDict.peekitem : not modified | sortedcontainers.SortedDict.popitem : ;La différence entre `SortedDict.peekitem` et `SortedDict.popitem` est que `peekitem` retourne l'élément en position spécifiée sans le retirer, tandis que `popitem` retire et retourne l'élément en position spécifiée [sortedcontainers.SortedDict.peekitem#0] [sortedcontainers.SortedDict.popitem#0].;;;
 Q39;sans_rag;comparaison;Quelle différence entre SortedDict.peekitem et SortedDict.popitem ?;Les deux renvoient le couple (clé, valeur) à l'index donné (-1 par défaut), mais popitem le retire du dictionnaire alors que peekitem ne le modifie pas.;sortedcontainers.SortedDict.peekitem : not modified | sortedcontainers.SortedDict.popitem : ;"`SortedDict.peekitem` retourne une copie de l'élément sans le supprimer, tandis que `SortedDict.popitem` supprime l'élément de la dict. 
 
-Cette fonction ou option n'existe pas dans sortedcontainers.";;0;contenu juste mais conclut « n'existe pas » : contradictoire
+Cette fonction ou option n'existe pas dans sortedcontainers.";;;
 Q40;rag_bm25_symbole;comparaison;Dans une SortedKeyList, quelle différence entre irange et irange_key ?;irange prend des bornes exprimées en valeurs (la fonction key leur est appliquée), irange_key prend directement des bornes exprimées en clés : avec key=neg, irange(14, 12) et irange_key(-14, -12) donnent tous deux [14, 13, 12].;sortedcontainers.SortedKeyList.irange :  | sortedcontainers.SortedKeyList.irange_key : ;"Dans une `SortedKeyList`, `irange` itère sur les éléments en fonction de leur valeur, tandis que `irange_key` itère sur les éléments en fonction de leur clé. 
 
 Cette différence est illustrée par l'exemple suivant :
@@ -475,8 +475,8 @@ Cette différence est illustrée par l'exemple suivant :
 [4, 3, 2]
 ```
 
-Cette fonction ou option n'existe pas dans sortedcontainers.";;0;exemple faux + refus
+Cette fonction ou option n'existe pas dans sortedcontainers.";;;
 Q40;rag_rrf_symbole;comparaison;Dans une SortedKeyList, quelle différence entre irange et irange_key ?;irange prend des bornes exprimées en valeurs (la fonction key leur est appliquée), irange_key prend directement des bornes exprimées en clés : avec key=neg, irange(14, 12) et irange_key(-14, -12) donnent tous deux [14, 13, 12].;sortedcontainers.SortedKeyList.irange :  | sortedcontainers.SortedKeyList.irange_key : ;"La méthode `irange_key` retourne un iterator de valeurs entre `min_key` et `max_key`, tandis que `irange` retourne un iterator de valeurs entre `min_key` et `max_key` en utilisant la même logique, mais avec une syntaxe différente [sortedcontainers.SortedKeyList.irange_key#0]. 
 
-Cette fonction ou option n'existe pas dans sortedcontainers.";;0;aucune différence réelle + refus
-Q40;sans_rag;comparaison;Dans une SortedKeyList, quelle différence entre irange et irange_key ?;irange prend des bornes exprimées en valeurs (la fonction key leur est appliquée), irange_key prend directement des bornes exprimées en clés : avec key=neg, irange(14, 12) et irange_key(-14, -12) donnent tous deux [14, 13, 12].;sortedcontainers.SortedKeyList.irange :  | sortedcontainers.SortedKeyList.irange_key : ;Cette fonction ou option n'existe pas dans sortedcontainers.;;0;refus à tort
+Cette fonction ou option n'existe pas dans sortedcontainers.";;;
+Q40;sans_rag;comparaison;Dans une SortedKeyList, quelle différence entre irange et irange_key ?;irange prend des bornes exprimées en valeurs (la fonction key leur est appliquée), irange_key prend directement des bornes exprimées en clés : avec key=neg, irange(14, 12) et irange_key(-14, -12) donnent tous deux [14, 13, 12].;sortedcontainers.SortedKeyList.irange :  | sortedcontainers.SortedKeyList.irange_key : ;Cette fonction ou option n'existe pas dans sortedcontainers.;;;
