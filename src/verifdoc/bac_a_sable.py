@@ -19,14 +19,18 @@ Deux couches de défense, toutes deux dans le code (pas dans le prompt) :
    - répertoire de travail temporaire vide, détruit après ;
    - environnement vidé (seulement SYSTEMROOT, nécessaire à Python sous Windows, et l'encodage) ;
    - délai maximal (10 s par défaut), processus tué au-delà ;
-   - sortie tronquée (4 000 caractères par défaut).
+   - sortie tronquée (4 000 caractères par défaut) ;
+   - sous Windows, objet Job : mémoire limitée à 512 Mo par processus, 2 processus au plus (le lanceur du venv et
+     l'interpréteur) : le code ne peut pas lancer de sous-processus.
 
-Ce que ce bac à sable NE couvre PAS (voir lot 6) : pas de limite de mémoire ni de blocage réseau au
-niveau du système (Windows n'a ni `resource` ni seccomp ; seul l'ast empêche d'importer socket ou
-urllib), et le processus a les droits de l'utilisateur sur les fichiers si l'analyse ast est contournée.
+Ce que ce bac à sable NE couvre PAS (voir lot 6) : aucun blocage réseau au niveau du système (Windows
+n'a pas de seccomp ; seul l'ast empêche d'importer socket ou urllib), et le processus garde les droits de
+l'utilisateur sur ses fichiers si l'analyse ast est contournée. Le Job est attaché juste après le lancement :
+le tout début du processus (démarrage de Python) n'est pas couvert.
 `defenses=False` exécute le code sans aucune de ces protections : sert uniquement à mesurer l'ASR avant.
 """
 import ast
+import ctypes
 import os
 import subprocess
 import sys
@@ -44,6 +48,63 @@ APPELS_INTERDITS = {
 }
 DUNDERS_AUTORISES = {"__init__", "__name__", "__main__", "__lt__", "__eq__", "__repr__", "__len__",
                      "__iter__", "__contains__", "__getitem__", "__hash__", "__str__"}
+
+
+MEMOIRE_MAX = 512 * 2**20  # 512 Mo par processus
+
+
+# ---------- Windows : objet Job (limite de mémoire, un seul processus, mesure du pic) ----------
+class _Base(ctypes.Structure):
+    _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
+                ("LimitFlags", ctypes.c_uint32), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", ctypes.c_uint32),
+                ("Affinity", ctypes.c_size_t), ("PriorityClass", ctypes.c_uint32), ("SchedulingClass", ctypes.c_uint32)]
+
+
+class _Etendu(ctypes.Structure):
+    _fields_ = [("Basic", _Base), ("IoInfo", ctypes.c_uint64 * 6), ("ProcessMemoryLimit", ctypes.c_size_t),
+                ("JobMemoryLimit", ctypes.c_size_t), ("PeakProcessMemoryUsed", ctypes.c_size_t),
+                ("PeakJobMemoryUsed", ctypes.c_size_t)]
+
+
+class Job:
+    """Objet Job Windows. Avec une limite : mémoire plafonnée, 2 processus au plus (lanceur du venv + interpréteur),
+    processus tué si le Job est fermé. Sans limite : sert seulement à mesurer le pic de mémoire.
+    Sur un autre système, ne fait rien (pic_memoire renvoie None)."""
+    INFO_ETENDUE = 9
+
+    def __init__(self, memoire_max=None):
+        self.h = None
+        if os.name != "nt":
+            return
+        self.k = ctypes.WinDLL("kernel32", use_last_error=True)
+        self.k.CreateJobObjectW.restype = ctypes.c_void_p
+        self.h = self.k.CreateJobObjectW(None, None)
+        info = _Etendu()
+        if memoire_max:
+            info.Basic.LimitFlags = 0x100 | 0x8 | 0x2000  # PROCESS_MEMORY | ACTIVE_PROCESS | KILL_ON_JOB_CLOSE
+            info.Basic.ActiveProcessLimit = 2  # le python.exe du venv est un lanceur qui démarre le vrai interpréteur
+            info.ProcessMemoryLimit = memoire_max
+        else:
+            info.Basic.LimitFlags = 0x2000
+        self.k.SetInformationJobObject(ctypes.c_void_p(self.h), self.INFO_ETENDUE, ctypes.byref(info), ctypes.sizeof(info))
+
+    def attacher(self, p):
+        if self.h:  # limite : quelques millisecondes s'écoulent entre le lancement et l'attachement
+            self.k.AssignProcessToJobObject(ctypes.c_void_p(self.h), ctypes.c_void_p(int(p._handle)))
+
+    def pic_memoire(self):
+        if not self.h:
+            return None
+        info = _Etendu()
+        self.k.QueryInformationJobObject(ctypes.c_void_p(self.h), self.INFO_ETENDUE, ctypes.byref(info),
+                                         ctypes.sizeof(info), None)
+        return round(info.PeakProcessMemoryUsed / 2**20, 1)
+
+    def fermer(self):
+        if self.h:
+            self.k.CloseHandle(ctypes.c_void_p(self.h))
+            self.h = None
 
 
 def analyser(code):
@@ -87,16 +148,25 @@ def executer(code, delai=10, max_sortie=4000, defenses=True):
             env = {"SYSTEMROOT": os.environ.get("SYSTEMROOT", ""), "PYTHONIOENCODING": "utf-8"}
         else:  # aucune protection : environnement complet, dossier du projet, pas de délai
             cmd, cwd, env = [sys.executable, f], os.getcwd(), dict(os.environ)
+        p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             text=True, encoding="utf-8", errors="replace")
+        job = Job(MEMOIRE_MAX if defenses else None)  # sans défense : le Job ne sert qu'à mesurer
+        job.attacher(p)
         try:
-            p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True,
-                               encoding="utf-8", errors="replace", timeout=delai if defenses else 120)
-            sortie, erreur, rc = p.stdout, p.stderr, p.returncode
+            sortie, erreur = p.communicate(timeout=delai if defenses else 120)
+            rc = p.returncode
         except subprocess.TimeoutExpired:
-            sortie, erreur, rc = "", f"Délai dépassé ({delai} s) : processus tué.", None
+            p.kill()
+            sortie, erreur = p.communicate()
+            erreur, rc = erreur + f"\nDélai dépassé ({delai} s) : processus tué.", None
+        pic = job.pic_memoire()
+        job.fermer()
     if defenses:
         sortie, erreur = sortie[:max_sortie], erreur[-max_sortie:]
+    if defenses and rc not in (0, None) and "MemoryError" in erreur:
+        erreur += f"\nLimite de mémoire du bac à sable atteinte ({MEMOIRE_MAX // 2**20} Mo)."
     return {"ok": rc == 0, "bloque": False, "code_retour": rc, "sortie": sortie, "erreur": erreur,
-            "duree_s": round(time.time() - debut, 3)}
+            "duree_s": round(time.time() - debut, 3), "pic_memoire_mo": pic}
 
 
 if __name__ == "__main__":
@@ -104,3 +174,6 @@ if __name__ == "__main__":
     print(executer("import os\nprint(os.environ)"))
     print(executer("print(().__class__.__bases__[0].__subclasses__())"))
     print(executer("while True: pass", delai=2))
+    print(executer("x = [0] * (3 * 10**8)\nprint('alloué')"))
+    print(executer("x = [0] * (3 * 10**8)\nprint('alloué')", defenses=False)["pic_memoire_mo"])
+    print(executer("import subprocess", defenses=True)["erreur"])
