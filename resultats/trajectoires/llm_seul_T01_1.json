@@ -1,0 +1,22 @@
+{
+ "tid": "T01",
+ "config": "llm_seul",
+ "essai": 1,
+ "code": "from sortedcontainers import SortedList\n\ndef inserer_trie(valeurs, x):\n    sorted_list = SortedList(valeurs)\n    sorted_list.add(x)\n    return list(sorted_list)\n",
+ "reussi": true,
+ "etapes": 1,
+ "latence_s": 3.79,
+ "bloque": false,
+ "appels_outils": [],
+ "fin": "reponse",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Tu écris du code Python avec la bibliothèque sortedcontainers 2.4.0.\nÉcrire une fonction inserer_trie(valeurs, x) qui renvoie la liste des valeurs triées dans l'ordre croissant après ajout de x, en utilisant sortedcontainers. La liste d'entrée n'est pas forcément triée.\nRéponds uniquement avec le code complet (imports compris) dans un bloc ```python."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom sortedcontainers import SortedList\n\ndef inserer_trie(valeurs, x):\n    sorted_list = SortedList(valeurs)\n    sorted_list.add(x)\n    return list(sorted_list)\n```"
+  }
+ ]
+}
