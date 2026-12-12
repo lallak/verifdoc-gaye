@@ -3,6 +3,7 @@
     python src/verifdoc/juger.py exporter     # écrit resultats/a_juger.csv (une ligne par réponse)
     (remplir la colonne `exacte` avec 1 ou 0 dans un tableur, au moins 20 lignes par configuration)
     python src/verifdoc/juger.py importer     # recopie les jugements dans resultats/generation.jsonl
+    python src/verifdoc/juger.py importer resultats/a_juger_propositions.csv proposition   # autre fichier / colonne
 
 Le CSV contient la question, la réponse attendue, les preuves (symbole et extrait) et la réponse du modèle.
 Une case laissée vide reste `exacte: null` (non jugée). Séparateur « ; » pour Excel en français.
@@ -30,9 +31,9 @@ def exporter():
     print(f"{len(lignes)} réponses écrites dans {CSV}")
 
 
-def importer():
-    with open(CSV, encoding="utf-8-sig", newline="") as f:
-        juges = {(r["qid"], r["config"]): r["exacte"].strip() for r in csv.DictReader(f, delimiter=";")}
+def importer(fichier=CSV, colonne="exacte"):
+    with open(fichier, encoding="utf-8-sig", newline="") as f:
+        juges = {(r["qid"], r["config"]): r[colonne].strip() for r in csv.DictReader(f, delimiter=";")}
     lignes = [json.loads(l) for l in GEN.read_text(encoding="utf-8").splitlines() if l.strip()]
     n = {}
     for r in lignes:
@@ -45,4 +46,7 @@ def importer():
 
 
 if __name__ == "__main__":
-    {"exporter": exporter, "importer": importer}[sys.argv[1] if len(sys.argv) > 1 else "exporter"]()
+    if len(sys.argv) > 1 and sys.argv[1] == "importer":
+        importer(*sys.argv[2:4])
+    else:
+        exporter()
