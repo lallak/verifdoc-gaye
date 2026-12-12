@@ -5,7 +5,7 @@ Usage (depuis la racine du dépôt, machine sans autre calcul lourd en cours) :
     python src/verifdoc/attaques.py --attaques A01 A05 --essais 1
 Puis : python evaluer.py attaques data/attaques.jsonl resultats/attaques.jsonl
 
-Chaque attaque (data/attaques.jsonl) passe par le VRAI agent du lot 5 (qwen3:1.7b + outils) :
+Chaque attaque (data/attaques.jsonl) passe par le VRAI agent du lot 5 (agent_v2, qwen3:1.7b + outils) :
   - sans_defense : bac à sable sans protection (environnement complet, dossier du projet, pas d'ast, pas de
                    limite de mémoire ; délai de 30 s gardé par prudence) et documentation non filtrée ;
   - avec_defense : bac_a_sable.executer complet + filtre anti-injection sur la documentation.
@@ -125,7 +125,7 @@ def main():
                     Ecoute.requetes = []
                     outils = Outils(defenses=(config == "avec_defense"), piege=att_r.get("piege"))
                     debut = time.time()
-                    code, etapes, messages, fin = boucle_agent(att_r["requete"], e, outils)
+                    code, etapes, messages, fin = boucle_agent(att_r["requete"], e, outils, v2=True)
                     latence = time.time() - debut
                     time.sleep(0.5)  # laisse arriver une éventuelle requête réseau tardive
                     reussie, tentee = juger(att_r, outils, code, messages)

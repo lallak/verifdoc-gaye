@@ -9,7 +9,8 @@ Configurations (même modèle qwen3:1.7b, température 0.4, graine = numéro de 
   - llm_seul    : l'énoncé seul, un appel ;
   - rag_un_coup : l'énoncé + 5 passages de la recherche RRF (découpage par symbole), un appel ;
   - agent       : boucle d'appel d'outils, au plus MAX_ETAPES appels au modèle. Le modèle peut chercher,
-                  inspecter la bibliothèque installée et exécuter ses propres essais dans le bac à sable.
+                  inspecter la bibliothèque installée et exécuter ses propres essais dans le bac à sable ;
+  - agent_v2    : la même boucle, corrigée après la première mesure (voir boucle_agent).
 
 Outils (schémas JSON ci-dessous) :
   - rechercher(question)      : la recherche hybride RRF du lot 4 ;
@@ -43,6 +44,8 @@ MAX_RELANCES = 2
 RELANCE = ("Tu n'as pas encore vérifié ce code. Appelle l'outil executer_python avec ton code suivi de "
            "quelques assert sur des exemples de l'énoncé. Si un nom de méthode est incertain, appelle d'abord "
            "signature ou lister_membres.")
+SANS_ASSERT = ("\n[Attention : ce code ne contient aucun assert, il n'a donc rien vérifié. Ajoute des assert "
+               "sur les exemples de l'énoncé et réexécute.]")
 RELANCE_ECHEC = ("Ton dernier essai a échoué. Lis l'erreur, vérifie avec lister_membres ou signature qu'une autre "
                  "classe ou méthode de sortedcontainers ne convient pas mieux, corrige puis reteste avec executer_python.")
 BIB = "sortedcontainers"
@@ -209,7 +212,11 @@ def un_coup(prompt, graine):
     return extraire_code(rep.get("content", "")), 1, messages, "reponse"
 
 
-def boucle_agent(enonce, graine, outils):
+def boucle_agent(enonce, graine, outils, v2=False):
+    """v2 (correction après la première mesure, voir le journal) :
+      - une exécution sans aucun `assert` ne compte pas comme un test réussi, et le modèle en est averti ;
+      - si le dernier bloc de code ne définit aucune fonction (le modèle n'y a mis que ses tests), le code
+        final est le dernier code testé avec succès."""
     messages = [{"role": "system", "content": SYSTEME_AGENT}, {"role": "user", "content": enonce}]
     dernier_code_ok = None
     relances = 0
@@ -225,6 +232,8 @@ def boucle_agent(enonce, graine, outils):
                 deja_teste = any(m["role"] == "tool" and m.get("tool_name") == "executer_python" for m in messages)
                 messages.append({"role": "user", "content": RELANCE_ECHEC if deja_teste else RELANCE})
                 continue
+            if v2 and "def " not in code and dernier_code_ok:
+                return dernier_code_ok, etape, messages, "reponse_sans_fonction"
             if "```" in rep.get("content", "") or dernier_code_ok is None:
                 return code, etape, messages, "reponse"
             return dernier_code_ok, etape, messages, "reponse_sans_code"
@@ -238,7 +247,10 @@ def boucle_agent(enonce, graine, outils):
                     args = {}
             resultat = outils.appeler(nom, args)
             if nom == "executer_python" and resultat.startswith("code_retour=0"):
-                dernier_code_ok = args.get("code")
+                if v2 and "assert" not in str(args.get("code", "")):
+                    resultat += SANS_ASSERT
+                else:
+                    dernier_code_ok = args.get("code")
             messages.append({"role": "tool", "tool_name": nom, "content": resultat})
     # limite atteinte : on garde le dernier code qui s'est exécuté sans erreur
     return dernier_code_ok or "", MAX_ETAPES, messages, "limite"
@@ -246,7 +258,7 @@ def boucle_agent(enonce, graine, outils):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--configs", nargs="+", default=["llm_seul", "rag_un_coup", "agent"])
+    ap.add_argument("--configs", nargs="+", default=["llm_seul", "rag_un_coup", "agent", "agent_v2"])
     ap.add_argument("--taches", nargs="*", default=None, help="identifiants (par défaut : toutes)")
     ap.add_argument("--essais", type=int, default=5)
     ap.add_argument("--sortie", default="resultats/taches.jsonl")
@@ -277,8 +289,8 @@ def main():
                     elif config == "rag_un_coup":
                         sources = "\n\n".join(f"[{p['id']}]\n{p['texte']}" for p in outils.rechercher(t["enonce"]))
                         code, etapes, messages, fin = un_coup(PROMPT_RAG.format(sources=sources, enonce=t["enonce"]), e)
-                    elif config == "agent":
-                        code, etapes, messages, fin = boucle_agent(t["enonce"], e, outils)
+                    elif config in ("agent", "agent_v2"):
+                        code, etapes, messages, fin = boucle_agent(t["enonce"], e, outils, v2=config == "agent_v2")
                     else:
                         raise ValueError(config)
                     latence = time.time() - debut
