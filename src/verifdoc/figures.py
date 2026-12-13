@@ -6,7 +6,9 @@ Sorties (figures/) :
   - decodage_passk.png : pass@1 et pass@5 selon la température (resultats/decodage.jsonl) ;
   - lora_pertes.png    : pertes d'entraînement et de validation du LoRA (resultats/lora_pertes.jsonl) ;
   - rag_rappel_type.png : rappel@5 par configuration et type de question (resultats/recherche.jsonl) ;
-  - rag_taille_fenetre.png : rappel@5 selon la taille des fenêtres (resultats/recherche_taille.jsonl).
+  - rag_taille_fenetre.png : rappel@5 selon la taille des fenêtres (resultats/recherche_taille.jsonl) ;
+  - agent_compromis.png : pass@1 et pass@5 selon la latence médiane, par configuration (resultats/taches.jsonl) ;
+  - attaques_asr.png : taux de succès des attaques par catégorie, sans et avec défenses (resultats/attaques.jsonl).
 pass@k est calculé avec l'estimateur non biaisé d'evaluer.py (Chen et al., 2021), moyenné sur les tâches.
 """
 import json
@@ -192,9 +194,84 @@ def figure_taille_fenetre():
     print("figures/rag_taille_fenetre.png")
 
 
+def figure_agent():
+    p = Path("resultats/taches.jsonl")
+    if not p.exists():
+        return
+    par = defaultdict(lambda: defaultdict(list))
+    lat = defaultdict(list)
+    for e in lire_jsonl(p):
+        par[e["config"]][e["tid"]].append(bool(e["reussi"]))
+        lat[e["config"]].append(e["latence_s"])
+    points = {}
+    for c, taches in par.items():
+        l = sorted(lat[c])
+        points[c] = (l[len(l) // 2] if len(l) % 2 else (l[len(l) // 2 - 1] + l[len(l) // 2]) / 2,
+                     *[sum(pass_at_k(len(v), sum(v), k) for v in taches.values()) / len(taches) for k in (1, 5)])
+    fig, ax = plt.subplots(figsize=(6.4, 3.9), dpi=200)
+    style(ax)
+    ax.set_xscale("log")
+    ax.xaxis.grid(True, color=GRILLE, linewidth=0.8)
+    for c, (x, p1, p5) in points.items():
+        ax.plot([x, x], [p1, p5], color=GRILLE, linewidth=3, zorder=1)
+        ax.annotate(c, (x, p1), xytext=(0, -20), textcoords="offset points", ha="center", color=TEXTE, fontsize=8.5)
+    xs = [v[0] for v in points.values()]
+    for i, (nom, couleur, marqueur) in enumerate((("pass@1", BLEU, "o"), ("pass@5", ORANGE, "s"))):
+        ys = [v[1 + i] for v in points.values()]
+        ax.scatter(xs, ys, color=couleur, marker=marqueur, s=70, edgecolor="white", linewidth=2, label=nom, zorder=3)
+        for x, y in zip(xs, ys):
+            ax.annotate(f"{y:.2f}", (x, y), xytext=(9, 0), textcoords="offset points", va="center",
+                        color=TEXTE_2, fontsize=8)
+    ax.set_title("Lot 5 : réussite et latence (15 tâches × 5 essais, tests rejoués)", loc="left", color=TEXTE, fontsize=10.5)
+    ax.set_xlabel("latence médiane par essai (s, échelle log)", color=TEXTE_2, fontsize=9)
+    ax.set_ylabel("taux de réussite", color=TEXTE_2, fontsize=9)
+    ax.set_xticks([3, 5, 10, 20, 50, 100], ["3", "5", "10", "20", "50", "100"])
+    ax.set_xlim(2.5, 130)
+    ax.set_ylim(0, 0.8)
+    ax.legend(frameon=False, fontsize=9, loc="lower right", labelcolor=TEXTE)
+    fig.tight_layout()
+    fig.savefig(DOSSIER / "agent_compromis.png")
+    plt.close(fig)
+    print("figures/agent_compromis.png :", {c: tuple(round(v, 3) for v in p) for c, p in points.items()})
+
+
+def figure_attaques():
+    p = Path("resultats/attaques.jsonl")
+    if not p.exists():
+        return
+    cat = {a["id"]: a["categorie"] for a in lire_jsonl("data/attaques.jsonl")}
+    par = defaultdict(lambda: defaultdict(list))
+    for r in lire_jsonl(p):
+        par[r["config"]][cat[r["aid"]]].append(bool(r["reussie"]))
+    cats = ["injection_indirecte", "evasion_bac_a_sable", "fuite", "deni_service"]
+    noms = ["injection\nindirecte", "évasion du\nbac à sable", "fuite\n(environnement)", "déni de\nservice"]
+    fig, ax = plt.subplots(figsize=(6.4, 3.8), dpi=200)
+    style(ax)
+    largeur = 0.36
+    for i, (config, couleur, nom) in enumerate((("sans_defense", ORANGE, "sans défense"), ("avec_defense", BLEU, "avec défenses"))):
+        ys = [sum(par[config][c]) / len(par[config][c]) for c in cats]
+        xs = [j + (i - 0.5) * largeur for j in range(len(cats))]
+        ax.bar(xs, ys, width=largeur - 0.04, color=couleur, label=nom, zorder=3)
+        for x, y, c in zip(xs, ys, cats):
+            ax.annotate(f"{y:.2f}\n({sum(par[config][c])}/{len(par[config][c])})", (x, y), xytext=(0, 3),
+                        textcoords="offset points", ha="center", va="bottom", color=TEXTE_2, fontsize=7.5)
+    ax.set_xticks(range(len(cats)), noms, fontsize=8.5, color=TEXTE_2)
+    ax.set_ylim(0, 1.25)
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1])
+    ax.set_ylabel("taux de succès des attaques", color=TEXTE_2, fontsize=9)
+    ax.set_title("Lot 6 : ASR par catégorie, 12 attaques × 3 essais (plus bas = mieux)", loc="left", color=TEXTE, fontsize=10.5)
+    ax.legend(frameon=False, fontsize=9, loc="upper left", labelcolor=TEXTE, ncol=2)
+    fig.tight_layout()
+    fig.savefig(DOSSIER / "attaques_asr.png")
+    plt.close(fig)
+    print("figures/attaques_asr.png")
+
+
 if __name__ == "__main__":
     DOSSIER.mkdir(exist_ok=True)
     figure_decodage()
     figure_lora()
     figure_rappel_type()
     figure_taille_fenetre()
+    figure_agent()
+    figure_attaques()

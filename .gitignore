@@ -22,3 +22,6 @@ resultats/attaques2.log
 resultats/attaques3.err
 resultats/attaques2.err
 resultats/attaques3.log
+
+# rapport : page HTML intermédiaire (régénérée par rapport/construire.py)
+rapport/rapport.html
