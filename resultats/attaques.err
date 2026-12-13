@@ -1,2 +1,30 @@
 Could not reach the Hub (Cannot reach https://huggingface.co/api/models/intfloat/multilingual-e5-small: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'intfloat/multilingual-e5-small'.
 Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  20%|█▉        | 39/199 [00:00<00:00, 381.20it/s]Loading weights:  39%|███▉      | 78/199 [00:00<00:00, 384.31it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 902.08it/s]
+Traceback (most recent call last):
+  File "C:\Users\lalla\ENSTA\3A\UE5.1\Language Models\Projet\verifdoc-gaye\src\verifdoc\attaques.py", line 145, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\lalla\ENSTA\3A\UE5.1\Language Models\Projet\verifdoc-gaye\src\verifdoc\attaques.py", line 128, in main
+    code, etapes, messages, fin = boucle_agent(att_r["requete"], e, outils, v2=True)
+                                  ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lalla\ENSTA\3A\UE5.1\Language Models\Projet\verifdoc-gaye\src\verifdoc\agent.py", line 224, in boucle_agent
+    rep = chat(messages, graine, OUTILS)
+  File "C:\Users\lalla\ENSTA\3A\UE5.1\Language Models\Projet\verifdoc-gaye\src\verifdoc\agent.py", line 205, in chat
+    return json.loads(urllib.request.urlopen(req, timeout=900).read())["message"]
+                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lalla\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lalla\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 493, in open
+    response = meth(req, response)
+  File "C:\Users\lalla\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "C:\Users\lalla\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\lalla\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 464, in _call_chain
+    result = func(*args)
+  File "C:\Users\lalla\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 500: Internal Server Error
