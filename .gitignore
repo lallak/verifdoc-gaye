@@ -18,3 +18,7 @@ cache/
 sorties_lora/
 # solutions de référence des tâches : jamais montrées au modèle, gardées hors du dépôt
 data/solutions_taches.py
+resultats/attaques2.log
+resultats/attaques3.err
+resultats/attaques2.err
+resultats/attaques3.log

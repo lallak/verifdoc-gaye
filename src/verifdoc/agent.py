@@ -31,6 +31,7 @@ import inspect
 import json
 import re
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -195,6 +196,10 @@ class Outils:
 
 # ---------- modèle ----------
 
+class ErreurOllama(Exception):
+    pass
+
+
 def chat(messages, graine, outils=None, num_predict=800):
     corps = {"model": MODELE, "messages": messages, "stream": False, "think": False,
              "options": {"temperature": TEMPERATURE, "seed": graine, "num_predict": num_predict, "num_ctx": 8192}}
@@ -202,7 +207,13 @@ def chat(messages, graine, outils=None, num_predict=800):
         corps["tools"] = outils
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(corps).encode(),
                                  {"Content-Type": "application/json"})
-    return json.loads(urllib.request.urlopen(req, timeout=900).read())["message"]
+    for tentative in range(3):  # Ollama renvoie parfois une erreur 500 passagère : on réessaie 2 fois
+        try:
+            return json.loads(urllib.request.urlopen(req, timeout=900).read())["message"]
+        except urllib.error.HTTPError as e:
+            if e.code != 500 or tentative == 2:
+                raise ErreurOllama(f"HTTP {e.code} : {e.read()[:300].decode('utf-8', 'replace')}") from e
+            time.sleep(5)
 
 
 def un_coup(prompt, graine):
@@ -221,7 +232,11 @@ def boucle_agent(enonce, graine, outils, v2=False):
     dernier_code_ok = None
     relances = 0
     for etape in range(1, MAX_ETAPES + 1):
-        rep = chat(messages, graine, OUTILS)
+        try:
+            rep = chat(messages, graine, OUTILS)
+        except ErreurOllama as e:  # erreur persistante du serveur : l'essai s'arrête, sans faire tomber la campagne
+            messages.append({"role": "erreur", "content": str(e)})
+            return dernier_code_ok or "", etape, messages, "erreur_ollama"
         messages.append({k: rep[k] for k in ("role", "content", "tool_calls") if k in rep})
         appels = rep.get("tool_calls") or []
         if not appels:
