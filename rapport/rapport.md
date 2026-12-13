@@ -6,7 +6,7 @@
 
 Bibliothèque : `sortedcontainers` 2.4.0 (Apache-2.0)
 
-Dépôt : https://github.com/lallak/verifdoc-gaye · commit : `{{COMMIT}}`
+Dépôt : https://github.com/lallak/verifdoc-gaye · tag `v1.0` · commit du code et des résultats : `{{COMMIT}}` (le commit tagué `v1.0` n'ajoute que ce PDF)
 
 Matériel : portable sans GPU (Intel Core i5-1235U, 16 Go, Windows 11). Modèle principal : qwen3:1.7b servi par Ollama.
 
