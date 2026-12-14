@@ -1,100 +1,148 @@
-# VérifDoc : assistant de documentation pour `sortedcontainers`
+# VérifDoc: a verifiable documentation assistant for `sortedcontainers`
 
-Lalla GAYE · Groupe n° 9 · Cours « Large Language Models », 2026
+*[Version française](README.fr.md)*
 
-Assistant local qui répond en français sur la bibliothèque `sortedcontainers` 2.4.0 à partir de sa documentation,
-cite ses sources, refuse d'inventer des fonctions et vérifie son code en l'exécutant dans un bac à sable.
+Lalla GAYE · Group 11 · "Large Language Models" course, ENSTA, 2026
 
-**Résultat principal** (qwen3:1.7b Q4_K_M, sur un portable sans GPU) :
-- **Questions sur l'API** : la recherche hybride RRF par symbole fait passer l'exactitude jugée de 0,20 sans
-  RAG à 0,72 avec RAG, et les faux refus de 0,73 à 0,21 (latence médiane 10,8 s).
-- **Code** : l'agent outillé n'améliore pas le modèle seul (pass@5 0,60 dans les deux cas, pass@1 0,31 contre
-  0,36) et coûte 11 fois plus de temps.
-- **Sécurité** : les défenses du bac à sable font passer le taux de succès des attaques de 0,56 à 0, pour 6 ms
-  de plus par exécution.
+## Project goal
 
-Détails, échecs et recommandation : [analyse-erreurs.md](analyse-erreurs.md) et [journal-decisions.md](journal-decisions.md).
+Large language models (LLMs) can write code, but they readily **invent** functions that do not exist, get API
+details wrong, and their code has to be executed to be checked, which puts the machine at risk. This project asks
+a concrete question: **can a small, free model running on an ordinary laptop power a reliable documentation
+assistant, and can we prove with numbers what makes it reliable or not?**
 
-## Matériel utilisé
-PC portable, Intel Core i5-1235U, 16 Go de RAM, Windows 11, sans GPU. Tous les chiffres du rapport ont été
-obtenus sur cette machine, y compris l'entraînement LoRA (sur processeur, environ 1 heure).
+The case study is the Python library [`sortedcontainers`](https://grantjenks.com/docs/sortedcontainers/)
+(always-sorted lists, dicts and sets). The assistant must:
+- **answer questions about the API in French**, **citing** the documentation passages it relied on;
+- **refuse** when the requested function does not exist, instead of making one up;
+- **write code and check it** by running it;
+- do all this **without endangering the machine**, even when the documentation itself is poisoned.
+
+No model is trained from scratch. The work is the **engineering around the model** and, above all, its
+**rigorous evaluation**. Every experiment starts from a hypothesis written *before* the measurement (see
+[journal-decisions.md](journal-decisions.md), in French), every number can be regenerated with a command, and
+negative results are kept.
+
+### What was built
+| Component | Content |
+|---|---|
+| Model analysis | tokenization compared across tokenizers (Qwen3 / SmolLM2), perplexity per text type, "real vs. invented API name" probe |
+| Inference | effect of temperature on pass@1 / pass@5, Q4_K_M vs. Q8_0 quantization (throughput, memory recomputed by hand) |
+| Adaptation | **LoRA** fine-tuning of SmolLM2-360M for structured JSON output (819,200 trained parameters, on CPU) |
+| RAG | symbol-based vs. fixed-window chunking; **BM25**, **dense** (multilingual-e5) and **hybrid RRF** retrieval; generation with mandatory citations |
+| Agent | qwen3:1.7b with **tool calling** (search, signature and member listing through introspection, code execution), bounded loop, saved trajectories |
+| Security | **sandbox** (AST analysis, isolated subprocess, timeout, emptied environment, memory cap via a Windows Job Object); 12 attacks including 4 **indirect prompt injections**; success measured with canaries |
+| Evaluation | 40 annotated questions, 15 coding tasks with unit tests, automatic replay of results, analysis of 25 real failures |
+
+### Key results
+qwen3:1.7b (Q4_K_M) on a laptop without a GPU:
+
+| Question | Result |
+|---|---|
+| Does RAG help? | human-judged accuracy **0.20 → 0.72**, false refusals 0.73 → 0.21 (median latency 10.8 s) |
+| Which retrieval? | hybrid RRF over symbol chunks: recall@5 **0.909**, vs. 0.697 for BM25 alone |
+| Does a tool-using agent write better code? | **no**: pass@5 0.60, same as the bare model, and 11× slower |
+| Do the defenses hold? | attack success rate **0.56 → 0**, for 6 ms extra per execution |
+| Does 4-bit quantization hurt? | not measurably (pass@1 0.413 vs. 0.387), with 27% higher throughput |
+
+### Takeaways
+- **Retrieval quality drives answer quality**: when the right source is missing from the top 5 passages, the
+  answer is wrong.
+- **An agent loop does not make up for a model that is too small**: the model sees its errors but cannot fix them.
+- **Security belongs in code, not in the prompt**: with defenses on, the model still attempts 23 attacks out of
+  36, and the sandbox stops every one of them.
+- **The model must not decide on its own whether a function exists**: introspection of the library must settle
+  it.
+
+Full report (in French): [rapport/rapport.pdf](rapport/rapport.pdf). Failure analysis and recommendation:
+[analyse-erreurs.md](analyse-erreurs.md).
+
+**Skills**: Python, PyTorch, Hugging Face (transformers, peft, sentence-transformers), Ollama, information
+retrieval (BM25, embeddings, RRF), LLM agents and tool calling, secure code execution, experimental methodology
+and reproducibility.
+
+## Hardware (matériel)
+Laptop, Intel Core i5-1235U, 16 GB RAM, Windows 11, no GPU. Every number in the report was measured on this
+machine, including the LoRA training (on CPU, about 1 hour).
 
 ## Installation
 ```bash
-python -m venv .venv && .venv\Scripts\activate      # Windows  (Linux/macOS : source .venv/bin/activate)
+python -m venv .venv && .venv\Scripts\activate      # Windows  (Linux/macOS: source .venv/bin/activate)
 pip install -r requirements.txt
 ```
 
-Ollama (inférence locale, version 0.40.21), modèles utilisés (voir `verifdoc.json`) :
+Ollama (local inference, version 0.40.21) and the models used (see `verifdoc.json`):
 ```bash
-ollama pull qwen3:1.7b          # Q4_K_M, 1,4 Go
-ollama pull qwen3:1.7b-q8_0     # seconde quantification (lot 3)
+ollama pull qwen3:1.7b          # Q4_K_M, 1.4 GB
+ollama pull qwen3:1.7b-q8_0     # second quantization (lot 3)
 ```
-Les modèles Hugging Face (SmolLM2-135M, SmolLM2-360M-Instruct, Qwen3-0.6B pour le tokenizer,
-intfloat/multilingual-e5-small pour la recherche dense) sont téléchargés au premier lancement. Ensuite,
-`HF_HUB_OFFLINE=1` évite tout accès réseau. Sous Windows, lancer Python avec `PYTHONIOENCODING=utf-8`.
+The Hugging Face models (SmolLM2-135M, SmolLM2-360M-Instruct, Qwen3-0.6B for its tokenizer,
+intfloat/multilingual-e5-small for dense retrieval) are downloaded on first run. After that, `HF_HUB_OFFLINE=1`
+avoids any network access. On Windows, run Python with `PYTHONIOENCODING=utf-8`.
 
 ## Reproduction
-Toutes les commandes se lancent depuis la racine du dépôt.
+Run every command from the repository root. Folder and file names are in French (*résultats* = results,
+*données* = data).
 
-| Commande | Durée sur cette machine | Ce qu'elle produit |
+| Command | Time on this machine | Output |
 |---|---|---|
-| **`python scripts/reproduire.py --rapide`** | **2 min 30** | **tous les tableaux (`resultats/tableaux.md`) et toutes les figures (`figures/`) à partir de `resultats/`, tests des tâches rejoués** |
-| `python scripts/reproduire.py --complet` | ~10 h | relance toutes les expériences ci-dessous, puis `--rapide` |
-| `python src/verifdoc/preparer_corpus.py` | secondes | `data/corpus/sortedcontainers.jsonl` (corpus nettoyé et complété) |
-| `python src/verifdoc/stats_corpus.py --tokenizer Qwen/Qwen3-0.6B` | secondes | taille du corpus (symboles, mots, tokens) |
+| **`python scripts/reproduire.py --rapide`** | **2 min 30** | **every table (`resultats/tableaux.md`) and figure (`figures/`) from `resultats/`, with task tests replayed** |
+| `python scripts/reproduire.py --complet` | ~10 h | reruns every experiment below, then `--rapide` |
+| `python src/verifdoc/preparer_corpus.py` | seconds | `data/corpus/sortedcontainers.jsonl` (cleaned and extended corpus) |
+| `python src/verifdoc/stats_corpus.py --tokenizer Qwen/Qwen3-0.6B` | seconds | corpus size (symbols, words, tokens) |
 | `python src/verifdoc/generer_lora.py` | ~1 min | `data/lora/train.jsonl`, `data/lora/test.jsonl` |
-| `python src/verifdoc/verifier_taches.py <solutions.py>` | secondes | vérifie les tâches avec des solutions de référence |
+| `python src/verifdoc/verifier_taches.py <solutions.py>` | seconds | checks the tasks against reference solutions |
 | `python src/verifdoc/tokenisation.py` | ~1 min | `resultats/tokenisation.json` (lot 2) |
-| `python src/verifdoc/preparer_ppl.py` | secondes | `data/ppl/` (textes des 3 catégories de perplexité) |
-| `python src/verifdoc/perplexite.py` | quelques min | `resultats/ppl.jsonl`, `resultats/ppl_calcul_main.json` |
+| `python src/verifdoc/preparer_ppl.py` | seconds | `data/ppl/` (texts of the 3 perplexity categories) |
+| `python src/verifdoc/perplexite.py` | a few min | `resultats/ppl.jsonl`, `resultats/ppl_calcul_main.json` |
 | `python src/verifdoc/vrai_faux.py` | ~1 min | `resultats/vrai_faux.jsonl` |
-| `python src/verifdoc/decodage.py` | ~30 min | `resultats/decodage.jsonl` (15 tâches × 5 essais × 4 températures) |
-| `python src/verifdoc/quantification.py` | ~15 min | `resultats/quantification.json(l)` (Q4_K_M contre Q8_0) |
-| `python src/verifdoc/lora.py` | ~1 h | LoRA sur SmolLM2-360M-Instruct : `resultats/format.jsonl`, `lora_pertes.jsonl`, `lora.json` ; adaptateur dans `sorties_lora/` (non versionné) |
-| `python src/verifdoc/lora_generer.py --max-new 512` | ~10 min | régénération depuis l'adaptateur (configuration `smollm2-360m_lora_512`) |
-| `python src/verifdoc/decoupage.py --tailles 100 200 300 500` | ~1 min | `data/index/` (découpages par symbole et par fenêtres, non versionné) |
-| `python src/verifdoc/recherche.py` | ~2 min | `resultats/recherche.jsonl` (BM25, dense, RRF × symbole, fenêtres de 200) |
-| `python src/verifdoc/recherche.py --decoupages fenetre100 fenetre200 fenetre300 fenetre500 --sortie resultats/recherche_taille.jsonl` | ~2 min | expérience de paramètre (taille des fenêtres) |
-| `python src/verifdoc/generation.py` | ~25 min | `resultats/generation.jsonl` (sans RAG, RAG BM25, RAG RRF × 40 questions) |
-| `python src/verifdoc/juger.py exporter` / `importer` | secondes | jugement humain de l'exactitude (`resultats/a_juger.csv`) |
-| `python src/verifdoc/agent.py` | ~3 h | `resultats/taches.jsonl` et `resultats/trajectoires/` (4 configurations × 15 tâches × 5 essais) |
-| `python src/verifdoc/attaques.py` | ~1 h 15 | `resultats/attaques.jsonl` et `resultats/trajectoires_attaques/` (12 attaques × 2 configurations × 3 essais) |
-| `python src/verifdoc/expansion.py` | ~1 min | `resultats/recherche_expansion.jsonl` (correction testée du lot 7) |
-| `python src/verifdoc/figures.py` | secondes | les 6 figures de `figures/` |
+| `python src/verifdoc/decodage.py` | ~30 min | `resultats/decodage.jsonl` (15 tasks × 5 trials × 4 temperatures) |
+| `python src/verifdoc/quantification.py` | ~15 min | `resultats/quantification.json(l)` (Q4_K_M vs. Q8_0) |
+| `python src/verifdoc/lora.py` | ~1 h | LoRA on SmolLM2-360M-Instruct: `resultats/format.jsonl`, `lora_pertes.jsonl`, `lora.json`; adapter in `sorties_lora/` (not versioned) |
+| `python src/verifdoc/lora_generer.py --max-new 512` | ~10 min | regeneration from the saved adapter (config `smollm2-360m_lora_512`) |
+| `python src/verifdoc/decoupage.py --tailles 100 200 300 500` | ~1 min | `data/index/` (symbol and window chunks, not versioned) |
+| `python src/verifdoc/recherche.py` | ~2 min | `resultats/recherche.jsonl` (BM25, dense, RRF × symbol chunks, 200-token windows) |
+| `python src/verifdoc/recherche.py --decoupages fenetre100 fenetre200 fenetre300 fenetre500 --sortie resultats/recherche_taille.jsonl` | ~2 min | parameter experiment (window size) |
+| `python src/verifdoc/generation.py` | ~25 min | `resultats/generation.jsonl` (no RAG, BM25 RAG, RRF RAG × 40 questions) |
+| `python src/verifdoc/juger.py exporter` / `importer` | seconds | human accuracy judgments (`resultats/jugements_exactitude.csv`) |
+| `python src/verifdoc/agent.py` | ~3 h | `resultats/taches.jsonl` and `resultats/trajectoires/` (4 configurations × 15 tasks × 5 trials) |
+| `python src/verifdoc/attaques.py` | ~1 h 15 | `resultats/attaques.jsonl` and `resultats/trajectoires_attaques/` (12 attacks × 2 configurations × 3 trials) |
+| `python src/verifdoc/expansion.py` | ~1 min | `resultats/recherche_expansion.jsonl` (tested fix from lot 7) |
+| `python src/verifdoc/figures.py` | seconds | the 6 figures in `figures/` |
 
-Chaque tableau se régénère aussi avec `evaluer.py` (commandes exactes dans `resultats/tableaux.md`).
-Les mesures de latence supposent qu'aucun autre calcul lourd ne tourne en même temps : lancer les expériences une
-par une. Les scripts reprennent là où ils s'étaient arrêtés (les essais déjà présents sont sautés).
+Every table can also be regenerated with `evaluer.py` (exact commands in `resultats/tableaux.md`). Latency
+measurements assume no other heavy computation is running: run the experiments one at a time. Scripts resume
+where they stopped (trials already present are skipped).
 
-## Organisation du dépôt
+## Repository layout
 ```
-data/brut/              sources brutes (corpus du kit, guide utilisateur, licence sortedcontainers, Wikipédia)
-data/corpus/            corpus nettoyé et complété, indexé par le RAG
-data/ppl/               textes des trois catégories de la mesure de perplexité
-data/lora/              données d'adaptation LoRA (train / test)
-data/attaques/          canari « fichier secret » des attaques du lot 6
-data/                   questions.jsonl, taches.jsonl, attaques.jsonl, SOURCES.md
-src/verifdoc/           scripts du projet (un par expérience) ; bac_a_sable.py et agent.py pour le lot 5
-scripts/reproduire.py   régénération des tableaux et figures
-resultats/              sorties brutes des expériences (lues par evaluer.py), trajectoires de l'agent
-figures/                figures du rapport
-analyse-erreurs.md      25 échecs classés et recommandation (lot 7)
-journal-decisions.md    hypothèses, résultats et décisions, dans l'ordre
-plan/                   livrable 1
+data/brut/              raw sources (course corpus, user guide, sortedcontainers licence, Wikipedia)
+data/corpus/            cleaned and extended corpus, indexed by the RAG
+data/ppl/               texts of the three perplexity categories
+data/lora/              LoRA training data (train / test)
+data/attaques/          "secret file" canary for the lot 6 attacks
+data/                   questions.jsonl, taches.jsonl (tasks), attaques.jsonl (attacks), SOURCES.md
+src/verifdoc/           project scripts (one per experiment); bac_a_sable.py (sandbox) and agent.py for lot 5
+scripts/reproduire.py   regenerates tables and figures
+resultats/              raw experiment outputs (read by evaluer.py), agent trajectories
+figures/                report figures
+rapport/                report (PDF and Markdown source)
+analyse-erreurs.md      25 classified failures and recommendation (lot 7)
+journal-decisions.md    hypotheses, results and decisions, in chronological order
+plan/                   deliverable 1 (project plan)
 ```
 
-## Limites connues
-- **Mesures** : 5 essais par tâche et 3 par attaque ; les écarts de 0,03 à 0,05 entre configurations sont dans
-  le bruit. L'exactitude est jugée par une seule personne sur 25 questions, et les 40 questions n'ont pas de
-  second annotateur.
-- **Bac à sable** : sous Windows, il n'y a ni blocage réseau ni cloisonnement des fichiers au niveau du système.
-  La protection repose sur l'analyse ast (liste blanche), un délai, un environnement vidé et un objet Job
-  (512 Mo, pas de sous-processus). Le code final recopié par l'utilisateur n'est pas protégé.
-- **Filtre anti-injection** : par mots-clés, donc contournable par reformulation.
-- **Adaptateur LoRA** : seulement 62 % de JSON valide, inutilisable en l'état.
-- Détail des 25 échecs : [analyse-erreurs.md](analyse-erreurs.md).
+## Known limitations
+- **Measurements**: 5 trials per task and 3 per attack; differences of 0.03 to 0.05 between configurations are
+  within noise. Accuracy is judged by a single person on 25 questions, and the 40 questions have no second
+  annotator.
+- **Sandbox**: on Windows there is no OS-level network blocking or filesystem isolation. Protection relies on AST
+  analysis (allow-list), a timeout, an emptied environment and a Job Object (512 MB, no subprocesses). Final code
+  that the user copies and runs is not protected.
+- **Injection filter**: keyword-based, so it can be bypassed by rephrasing.
+- **LoRA adapter**: only 62% valid JSON, not usable as is.
+- Details of the 25 failures: [analyse-erreurs.md](analyse-erreurs.md).
 
 ## Licences
-Code : MIT (fichier LICENSE). Documentation indexée : Apache-2.0 (sortedcontainers, voir `data/SOURCES.md`).
-Textes Wikipédia de la mesure de perplexité : CC BY-SA 4.0. Modèles : voir `verifdoc.json`.
+Code: MIT (LICENSE file). Indexed documentation: Apache-2.0 (sortedcontainers, see `data/SOURCES.md`).
+Wikipedia texts used for perplexity: CC BY-SA 4.0. Models: see `verifdoc.json`.

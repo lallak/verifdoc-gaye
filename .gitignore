@@ -25,3 +25,8 @@ resultats/attaques3.log
 
 # rapport : page HTML intermédiaire (régénérée par rapport/construire.py)
 rapport/rapport.html
+rapport/*.aux
+rapport/*.log
+rapport/*.toc
+rapport/*.out
+rapport/*.synctex.gz
